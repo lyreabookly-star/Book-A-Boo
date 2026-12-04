@@ -15,7 +15,7 @@ const items = [
   { href: "/profil", label: "Profil", icon: UserRound },
 ];
 
-type HeaderProfile = { id: string; avatarUrl: string | null; displayName: string | null };
+type HeaderProfile = { id: string; avatarUrl: string | null; displayName: string | null; onboardingCompleted: boolean };
 
 export function SiteHeader({ active = "/", hideGuestActions = false }: { active?: string; hideGuestActions?: boolean }) {
   const { theme } = useAppPreferences();
@@ -38,7 +38,7 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
         return;
       }
       const [{ data: profileData }, { data: membership }, { data: adminMembership }] = await Promise.all([
-        supabase.from("profiles").select("avatar_url, display_name").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("avatar_url, display_name, onboarding_completed").eq("id", userId).maybeSingle(),
         supabase.from("editorial_members").select("can_manage").eq("user_id", userId).eq("can_manage", true).maybeSingle(),
         supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
       ]);
@@ -48,7 +48,7 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
         setProfile({
           id: userId,
           avatarUrl: profileRecord?.avatar_url ?? null,
-          displayName: profileRecord?.display_name ?? null,
+          displayName: profileRecord?.display_name ?? null,\n          onboardingCompleted: (profileRecord as { onboarding_completed?: boolean } | null)?.onboarding_completed === true,
         });
         setCanManageEditorial(membershipRecord?.can_manage === true);
         setCanManageAdministration(Boolean(adminMembership));
@@ -103,7 +103,7 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
     <nav className="mobile-nav" aria-label="Navigation mobile">
       {visibleItems.map(item => { const Icon = item.icon; return <Link key={item.href} href={item.href} className={active === item.href ? "active" : ""}><Icon size={19}/><span>{item.label}</span></Link>; })}
     </nav>
-    {authReady && profile && <FirstLoginOnboarding userId={profile.id} />}
+    {authReady && profile && <FirstLoginOnboarding userId={profile.id} completed={profile.onboardingCompleted} />}
   </>;
 }
 
