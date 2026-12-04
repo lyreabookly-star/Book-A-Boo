@@ -6,6 +6,7 @@ import { Compass, Feather, House, UserRound, LogIn, ShieldCheck } from "lucide-r
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { InstallAppButton } from "./install-app-button";
 import { useAppPreferences } from "./app-preferences-provider";
+import { FirstLoginOnboarding } from "./first-login-onboarding";
 
 const items = [
   { href: "/", label: "Accueil", icon: House },
@@ -102,6 +103,7 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
     <nav className="mobile-nav" aria-label="Navigation mobile">
       {visibleItems.map(item => { const Icon = item.icon; return <Link key={item.href} href={item.href} className={active === item.href ? "active" : ""}><Icon size={19}/><span>{item.label}</span></Link>; })}
     </nav>
+    {authReady && profile && <FirstLoginOnboarding userId={profile.id} />}
   </>;
 }
 
