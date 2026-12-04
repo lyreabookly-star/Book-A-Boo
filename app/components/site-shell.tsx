@@ -42,13 +42,13 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
         supabase.from("editorial_members").select("can_manage").eq("user_id", userId).eq("can_manage", true).maybeSingle(),
         supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
       ]);
-      const profileRecord = profileData as { avatar_url?: string | null; display_name?: string | null } | null;
+      const profileRecord = profileData as { avatar_url?: string | null; display_name?: string | null; onboarding_completed?: boolean } | null;
       const membershipRecord = membership as { can_manage?: boolean } | null;
       if (alive) {
         setProfile({
           id: userId,
           avatarUrl: profileRecord?.avatar_url ?? null,
-          displayName: profileRecord?.display_name ?? null,\n          onboardingCompleted: (profileRecord as { onboarding_completed?: boolean } | null)?.onboarding_completed === true,
+          displayName: profileRecord?.display_name ?? null,\n          onboardingCompleted: profileRecord?.onboarding_completed === true,
         });
         setCanManageEditorial(membershipRecord?.can_manage === true);
         setCanManageAdministration(Boolean(adminMembership));
