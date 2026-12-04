@@ -48,7 +48,8 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
         setProfile({
           id: userId,
           avatarUrl: profileRecord?.avatar_url ?? null,
-          displayName: profileRecord?.display_name ?? null,\n          onboardingCompleted: profileRecord?.onboarding_completed === true,
+          displayName: profileRecord?.display_name ?? null,
+          onboardingCompleted: profileRecord?.onboarding_completed === true,
         });
         setCanManageEditorial(membershipRecord?.can_manage === true);
         setCanManageAdministration(Boolean(adminMembership));
