@@ -35,6 +35,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
   const [genresOpen, setGenresOpen] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [expandedSynopsis, setExpandedSynopsis] = useState<Record<string, boolean>>({});
 
   useEffect(() => setGenre(initialGenre), [initialGenre]);
 
@@ -145,7 +146,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
         </Link>
         <div className="explore-live-meta"><span>{story.genre || (locale === "en" ? "Literature" : "Littérature")}</span><span>{story.language.toUpperCase()}</span></div>
         <h3><Link href={`/histoire/${story.id}`}>{story.title}</Link></h3>
-        <p>{story.synopsis || (locale === "en" ? "A new world to discover." : locale === "es" ? "Un nuevo mundo por descubrir." : locale === "pt" ? "Um novo mundo para descobrir." : "Un nouvel univers à découvrir.")}</p>
+        <p className={expandedSynopsis[story.id] ? "story-synopsis-expanded" : "story-synopsis-clamped"}>{story.synopsis || (locale === "en" ? "A new world to discover." : locale === "es" ? "Un nuevo mundo por descubrir." : locale === "pt" ? "Um novo mundo para descobrir." : "Un nouvel univers à découvrir.")}</p>{(story.synopsis || "").length > 180 && <button type="button" className="story-synopsis-toggle" onClick={() => setExpandedSynopsis(current => ({ ...current, [story.id]: !current[story.id] }))}>{expandedSynopsis[story.id] ? (locale === "en" ? "Read less" : locale === "es" ? "Leer menos" : locale === "pt" ? "Ler menos" : "Lire moins") : (locale === "en" ? "Read more" : locale === "es" ? "Leer más" : locale === "pt" ? "Ler mais" : "Lire plus")}</button>}
         <small className="explore-live-author">{locale === "en" ? "By" : locale === "es" ? "Por" : locale === "pt" ? "Por" : "Par"} {authors[story.author_id] ? <Link href={`/u/${encodeURIComponent(authors[story.author_id].username)}`} className="story-author-profile-link">{authors[story.author_id].display_name || authors[story.author_id].username}</Link> : (locale === "en" ? "Book-A-Boo author" : "Un auteur Book-A-Boo")}</small>
         <div className="explore-live-actions"><StorySaveButton storyId={story.id}/><Link href={`/histoire/${story.id}`} aria-label={labels.read}><ArrowUpRight size={17}/></Link></div>
       </article>)}
