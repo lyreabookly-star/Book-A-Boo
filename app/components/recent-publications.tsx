@@ -17,6 +17,8 @@ type Story = {
   cover_url: string | null;
   published_at: string | null;
   created_at: string;
+  audience_rating?: string;
+  content_warnings?: string[];
 };
 type Author = { id: string; username: string; display_name: string | null };
 
@@ -31,6 +33,21 @@ export function RecentPublications() {
     async function load() {
       try {
         const supabase = getSupabaseBrowserClient() as any;
+        const { data: { user } } = await supabase.auth.getUser();
+        let excludedAuthors: string[] = [];
+        let hideMature = false;
+        let hideWarnings = false;
+        if (user) {
+          const [prefs, muted, blocked] = await Promise.all([
+            supabase.from("user_content_preferences").select("hide_mature_content,hide_content_warnings").eq("user_id", user.id).maybeSingle(),
+            supabase.from("user_muted_accounts").select("muted_user_id").eq("user_id", user.id),
+            supabase.from("user_blocked_accounts").select("blocked_user_id").eq("user_id", user.id)
+          ]);
+          if (prefs.error || muted.error || blocked.error) throw prefs.error || muted.error || blocked.error;
+          hideMature = prefs.data?.hide_mature_content ?? false;
+          hideWarnings = prefs.data?.hide_content_warnings ?? false;
+          excludedAuthors = [...(muted.data ?? []).map((row: any) => row.muted_user_id), ...(blocked.data ?? []).map((row: any) => row.blocked_user_id)];
+        }
         // Keep the homepage sections complementary: a story featured by the
         // editorial team should not be repeated in the recent-publications list.
         const { data: editorialRows, error: editorialError } = await supabase
@@ -41,16 +58,21 @@ export function RecentPublications() {
         const editorialIds = [...new Set((editorialRows ?? []).map((row: { story_id: string }) => row.story_id))];
 
         let query = supabase.from("stories")
-          .select("id,slug,title,synopsis,genre,language,author_id,cover_url,published_at,created_at")
+          .select("id,slug,title,synopsis,genre,language,author_id,cover_url,published_at,created_at,audience_rating,content_warnings")
           .eq("status", "published")
           .eq("visibility", "public");
         if (editorialIds.length) query = query.not("id", "in", `(${editorialIds.join(",")})`);
         const { data, error } = await query
           .order("published_at", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false })
-          .limit(3);
+          .limit(40);
         if (error) throw error;
-        const rows = (data ?? []) as Story[];
+        const rows = ((data ?? []) as Story[]).filter(story => {
+          if (excludedAuthors.includes(story.author_id)) return false;
+          const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
+          const generalAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
+          return !(hideMature && !generalAudience) && !(hideWarnings && (story.content_warnings ?? []).length > 0);
+        }).slice(0, 3);
         const authorIds = [...new Set(rows.map(story => story.author_id))];
         let authorMap: Record<string, Author> = {};
         if (authorIds.length) {
