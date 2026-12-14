@@ -9,6 +9,7 @@ import { AuthorFollowButton } from "./author-follow-button";
 import { ContentReportButton } from "./content-report-button";
 
 type Profile = { id: string; username: string; display_name: string | null; bio: string; avatar_url: string | null; banner_url: string | null; is_public: boolean; show_library_on_profile: boolean };
+type PublicReadingList = { id: string; name: string; items: { id: string; slug: string; title: string; genre: string; language: string; cover_url: string | null }[] };
 type LibraryStory = { id: string; story: { id: string; title: string; synopsis: string; genre: string; language: string } | null };
 type PublishedStory = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; cover_url: string | null; published_at: string | null };
 type Follower = { id: string; username: string; display_name: string | null; avatar_url: string | null };
@@ -18,6 +19,7 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
   const { locale } = useAppPreferences();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [books, setBooks] = useState<LibraryStory[]>([]);
+  const [readingLists, setReadingLists] = useState<PublicReadingList[]>([]);
   const [works, setWorks] = useState<PublishedStory[]>([]);
   const [followers, setFollowers] = useState<Follower[]>([]);
   const [openList, setOpenList] = useState<"followers" | "following" | null>(null);
@@ -104,6 +106,18 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
           publicFollowing = followingProfiles ?? [];
         }
 
+        const { data: publicLists, error: publicListsError } = await supabase.from("user_reading_lists")
+          .select("id,name").eq("user_id", data.id).eq("is_public", true).order("created_at", { ascending: false });
+        if (publicListsError) throw publicListsError;
+        let publicListRows: PublicReadingList[] = (publicLists ?? []).map((item: {id:string;name:string}) => ({ ...item, items: [] }));
+        if (publicListRows.length) {
+          const { data: publicItems, error: publicItemsError } = await supabase.from("user_reading_list_items")
+            .select("list_id,story:stories(id,slug,title,genre,language,cover_url)")
+            .in("list_id", publicListRows.map(item => item.id));
+          if (publicItemsError) throw publicItemsError;
+          publicListRows = publicListRows.map(list => ({ ...list, items: (publicItems ?? []).filter((entry: any) => entry.list_id === list.id && entry.story).map((entry: any) => entry.story) }));
+        }
+
         let library: LibraryStory[] = [];
         if (data.show_library_on_profile) {
           const { data: items, error: libraryError } = await supabase.from("user_library")
@@ -123,6 +137,7 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
           setVoteCount(totalVotes);
           setRatingCount(totalRatings);
           setBooks(library);
+          setReadingLists(publicListRows);
         }
       } catch (e) {
         if (active) setError(e instanceof Error && e.message !== "PROFILE_NOT_AVAILABLE" ? e.message : "");
@@ -146,7 +161,13 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
       </div>
     </section>
 
-    <section className="public-profile-works">
+    <nav className="public-profile-tabs" aria-label={isEn ? "Profile sections" : isEs ? "Secciones del perfil" : isPt ? "Seções do perfil" : "Rubriques du profil"}>
+      <a href="#public-profile-stories">{isEn ? "Stories" : isEs ? "Historias" : isPt ? "Histórias" : "Histoires"}</a>
+      <a href="#public-profile-lists">{isEn ? "Reading lists" : isEs ? "Listas de lectura" : isPt ? "Listas de leitura" : "Listes de lecture"}</a>
+      {profile.show_library_on_profile && <a href="#public-profile-library">{isEn ? "Library" : isEs ? "Biblioteca" : isPt ? "Biblioteca" : "Bibliothèque"}</a>}
+      <a href="#public-profile-about">{isEn ? "About" : isEs ? "Acerca de" : isPt ? "Sobre" : "À propos"}</a>
+    </nav>
+    <section className="public-profile-works" id="public-profile-stories">
       <div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {words.works}</span><h2>{isEn ? "The author's stories." : isEs ? "Las historias del autor." : isPt ? "As histórias do autor." : "Les œuvres de cet auteur."}</h2></div><span className="shelf-index">{works.length} {isEn ? "WORKS" : isEs ? "OBRAS" : isPt ? "OBRAS" : "ŒUVRES"}</span></div>
       {works.length ? <div className="public-profile-work-grid">{works.map((work) => <Link href={`/histoire/${work.slug || work.id}`} className="public-profile-work" key={work.id}>
         <div className="public-profile-work-cover">{work.cover_url ? <img src={work.cover_url} alt="" loading="lazy"/> : <><BookOpen size={28}/><strong>{work.title}</strong></>}</div>
@@ -156,8 +177,13 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
       </Link>)}</div> : <p className="explore-live-empty">{words.emptyWorks}</p>}
     </section>
 
+    <section className="public-profile-reading-lists" id="public-profile-lists">
+      <div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {isEn ? "READING LISTS" : isEs ? "LISTAS DE LECTURA" : isPt ? "LISTAS DE LEITURA" : "LISTES DE LECTURE"}</span><h2>{isEn ? "Collections by this author." : isEs ? "Colecciones de este autor." : isPt ? "Coleções deste autor." : "Les collections de cet auteur."}</h2></div></div>
+      {readingLists.length ? <div className="public-profile-reading-list-grid">{readingLists.map(list => <article className="public-profile-reading-list" key={list.id}><h3>{list.name}</h3><span>{list.items.length} {isEn ? "stories" : isEs ? "historias" : isPt ? "histórias" : "histoires"}</span><div>{list.items.slice(0,4).map(story => <Link href={`/histoire/${story.slug || story.id}`} key={story.id} title={story.title}>{story.cover_url ? <img src={story.cover_url} alt="" loading="lazy"/> : <span><BookOpen size={18}/></span>}</Link>)}</div></article>)}</div> : <p className="explore-live-empty">{isEn ? "No public reading lists yet." : isEs ? "Aún no hay listas públicas." : isPt ? "Ainda não há listas públicas." : "Aucune liste publique pour le moment."}</p>}
+    </section>
+    <section className="public-profile-about" id="public-profile-about"><div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {isEn ? "ABOUT" : isEs ? "ACERCA DE" : isPt ? "SOBRE" : "À PROPOS"}</span><h2>{isEn ? "A little about the author." : isEs ? "Un poco sobre el autor." : isPt ? "Um pouco sobre o autor." : "Quelques mots sur l’auteur."}</h2></div></div><p>{profile.bio || (isEn ? "This author has not written a bio yet." : isEs ? "Este autor aún no ha escrito una biografía." : isPt ? "Este autor ainda não escreveu uma biografia." : "Cet auteur n’a pas encore rédigé sa biographie.")}</p></section>
     {openList && <div className="public-profile-list-overlay" role="dialog" aria-modal="true" aria-label={openList === "followers" ? words.followers : words.following} onClick={() => setOpenList(null)}><section className="public-profile-list-dialog" onClick={(event) => event.stopPropagation()}><div className="public-profile-list-header"><h2>{openList === "followers" ? words.followers : words.following}</h2><button type="button" onClick={() => setOpenList(null)} aria-label={isEn ? "Close" : "Fermer"}>×</button></div>{(openList === "followers" ? followers : following).length ? <div className="public-profile-follower-list">{(openList === "followers" ? followers : following).map((member) => <Link href={`/u/${encodeURIComponent(member.username)}`} className="public-profile-follower" key={member.id} onClick={() => setOpenList(null)}>{member.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy"/> : <span><UserRound size={16}/></span>}<strong>{member.display_name || member.username}</strong><small>@{member.username}</small></Link>)}</div> : <p className="explore-live-empty">{openList === "followers" ? (isEn ? "No public follower to show yet." : "Aucun abonné public à afficher pour le moment.") : (isEn ? "Not following anyone publicly yet." : "Aucun abonnement public à afficher pour le moment.")}</p>}{((openList === "followers" ? followers.length < followerCount : following.length < followingCount)) && <p className="public-profile-privacy-note">{isEn ? "Some profiles are private." : "Certains profils sont privés."}</p>}</section></div>}
-    {profile.show_library_on_profile && <section className="public-profile-library"><div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {words.library}</span><h2>{words.libraryTitle}</h2></div></div>
+    {profile.show_library_on_profile && <section className="public-profile-library" id="public-profile-library"><div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {words.library}</span><h2>{words.libraryTitle}</h2></div></div>
       {books.length ? <div className="public-profile-books">{books.map(item => item.story && <Link href={`/histoire/${item.story.id}`} className="public-profile-book" key={item.id}><BookOpen size={20}/><span><strong>{item.story.title}</strong><small>{item.story.genre || "Book-A-Boo"} · {item.story.language.toUpperCase()}</small></span><Bookmark size={15}/></Link>)}</div> : <p className="explore-live-empty">{words.emptyLibrary}</p>}
     </section>}
     {error && <p className="auth-feedback auth-error" role="alert">{error}</p>}
