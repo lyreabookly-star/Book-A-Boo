@@ -31,7 +31,7 @@ export function LibraryPageClient() {
     loginButton: locale === "en" ? "Log in" : locale === "es" ? "Iniciar sesión" : locale === "pt" ? "Entrar" : "Me connecter",
     loading: locale === "en" ? "Loading your library…" : locale === "es" ? "Cargando tu biblioteca…" : locale === "pt" ? "Carregando sua biblioteca…" : "Chargement de votre bibliothèque…",
     empty: locale === "en" ? "This shelf is empty" : locale === "es" ? "Esta estantería está vacía" : locale === "pt" ? "Esta estante está vazia" : "Cette étagère est vide",
-    emptyText: locale === "en" ? "Save a story from Explorer to find it here." : locale === "es" ? "Guarda una historia desde Explorar para encontrarla aquí." : locale === "pt" ? "Salve uma história em Explorar para encontrá-la aqui." : "Enregistrez une histoire depuis Explorer pour la retrouver ici.",
+    emptyText: locale === "en" ? "No stories." : locale === "es" ? "Sin historias." : locale === "pt" ? "Nenhuma história." : "Aucune histoire.",
     explore: locale === "en" ? "Explore stories" : locale === "es" ? "Explorar historias" : locale === "pt" ? "Explorar histórias" : "Explorer les histoires",
     remove: locale === "en" ? "Remove" : locale === "es" ? "Quitar" : locale === "pt" ? "Remover" : "Retirer",
     reading: locale === "en" ? "Currently reading" : locale === "es" ? "Leyendo" : locale === "pt" ? "Lendo" : "En cours",
@@ -142,10 +142,6 @@ export function LibraryPageClient() {
   ];
 
   return <div className="library-live">
-    <div className="personal-library-intro">
-      <div><span className="catalogue-overline">{locale === "en" ? "YOUR READING SPACE" : locale === "es" ? "TU ESPACIO DE LECTURA" : locale === "pt" ? "SEU ESPAÇO DE LEITURA" : "VOTRE ESPACE DE LECTURE"}</span><h2>{locale === "en" ? <>A library that <em>follows you.</em></> : locale === "es" ? <>Una biblioteca a <em>tu ritmo.</em></> : locale === "pt" ? <>Uma biblioteca no <em>seu ritmo.</em></> : <>Une bibliothèque à <em>votre image.</em></>}</h2><p>{locale === "en" ? "Keep the stories you love close and organize your reading." : locale === "es" ? "Guarda cerca las historias que te gustan y organiza tus lecturas." : locale === "pt" ? "Mantenha por perto as histórias que ama e organize suas leituras." : "Gardez près de vous les histoires que vous aimez et organisez vos lectures."}</p></div>
-      <div className="library-privacy"><Clock3 size={16}/><span>{locale === "en" ? "Your reading, your pace" : locale === "es" ? "Tu lectura, tu ritmo" : locale === "pt" ? "Sua leitura, seu ritmo" : "Vos lectures, votre rythme"}</span></div>
-    </div>
     <div className="library-summary-line"><span>{rows.length} {copy.total}</span><label><ArrowUpDown size={15}/><select value={sort} onChange={e => setSort(e.target.value as "recent" | "title")} aria-label={locale === "en" ? "Sort library" : locale === "es" ? "Ordenar biblioteca" : locale === "pt" ? "Ordenar biblioteca" : "Trier la bibliothèque"}><option value="recent">{copy.sortRecent}</option><option value="title">{copy.sortTitle}</option></select></label></div>
     <div className="personal-library-tabs library-live-tabs">
       {tabs.map(tab => { const Icon = tab.icon; return <button type="button" key={tab.id} className={active === tab.id ? "personal-library-tab active" : "personal-library-tab"} onClick={() => setActive(tab.id)}><Icon size={17}/><span><strong>{tab.label}</strong><small>{rows.filter(row => row.status === tab.id).length} {locale === "en" ? "stories" : locale === "es" ? "historias" : locale === "pt" ? "histórias" : "histoires"}</small></span></button>; })}
@@ -161,6 +157,6 @@ export function LibraryPageClient() {
         </div>
       </article>; })}
     </div> : <div className="personal-library-empty library-live-empty"><span className="personal-library-empty-icon"><Bookmark size={25}/></span><h2>{copy.empty}</h2><p>{copy.emptyText}</p><Link href="/explorer" className="primary-button">{copy.explore}</Link></div>}
-    <p className="personal-library-note"><Clock3 size={16}/><span>{locale === "en" ? "You can change a story's shelf whenever you like. Public sharing follows your profile privacy settings." : locale === "es" ? "Puedes cambiar una historia de estantería cuando quieras. La visibilidad pública depende de la privacidad de tu perfil." : locale === "pt" ? "Você pode mudar uma história de estante quando quiser. A visibilidade pública segue as configurações de privacidade do seu perfil." : "Vous pouvez changer une histoire d'étagère à tout moment. Le partage public suit les réglages de confidentialité de votre profil."}</span></p>
+
   </div>;
 }
