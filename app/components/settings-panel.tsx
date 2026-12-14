@@ -41,6 +41,11 @@ export function SettingsPanel() {
   const [readingTrackingEnabled, setReadingTrackingEnabled] = useState(true);
   const [readingStats, setReadingStats] = useState({ words: 0, seconds: 0, stories: 0, chapters: 0 });
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [contentPreferences, setContentPreferences] = useState({ hide_mature_content: false, hide_content_warnings: false, hide_completed_stories: false });
+  const [mutedAccounts, setMutedAccounts] = useState<Array<{ id: string; username: string; displayName: string }>>([]);
+  const [blockedAccounts, setBlockedAccounts] = useState<Array<{ id: string; username: string; displayName: string }>>([]);
+  const [accountLookup, setAccountLookup] = useState("");
+  const [accountActionLoading, setAccountActionLoading] = useState(false);
 
   useEffect(() => {
     if (!bannerPreviewUrl) return;
@@ -113,12 +118,15 @@ export function SettingsPanel() {
       const supabase = getSupabaseBrowserClient() as any;
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.replace("/connexion?next=%2Fparametres"); return; }
-      const [profile, privateProfile, prefs, readingPrefs, readingProgress] = await Promise.all([
+      const [profile, privateProfile, prefs, readingPrefs, readingProgress, contentPrefs, mutedRows, blockedRows] = await Promise.all([
         supabase.from("profiles").select("username,display_name,bio,avatar_url,banner_url,is_public,show_library_on_profile,preferred_language").eq("id", user.id).maybeSingle(),
         supabase.from("profile_private").select("first_name,last_name").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_settings").select("theme,preferred_language,email_notifications,product_updates,notify_new_followers,notify_followed_author_stories,notify_story_comments,notify_story_reactions").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_reading_preferences").select("tracking_enabled").eq("user_id", user.id).maybeSingle(),
-        supabase.from("user_reading_progress").select("story_id,chapter_id,words_read,active_seconds").eq("user_id", user.id)
+        supabase.from("user_reading_progress").select("story_id,chapter_id,words_read,active_seconds").eq("user_id", user.id),
+        supabase.from("user_content_preferences").select("hide_mature_content,hide_content_warnings,hide_completed_stories").eq("user_id", user.id).maybeSingle(),
+        supabase.from("user_muted_accounts").select("muted_user_id").eq("user_id", user.id),
+        supabase.from("user_blocked_accounts").select("blocked_user_id").eq("user_id", user.id)
       ]);
       if (!active) return;
       if (profile.error || privateProfile.error || prefs.error || readingPrefs.error || readingProgress.error) setError("Certains réglages ou statistiques n'ont pas pu être chargés.");
@@ -133,6 +141,15 @@ export function SettingsPanel() {
       setFirstName(privateProfile.data?.first_name ?? "");
       setLastName(privateProfile.data?.last_name ?? "");
       setReadingTrackingEnabled(readingPrefs.data?.tracking_enabled ?? true);
+      setContentPreferences({ hide_mature_content: contentPrefs.data?.hide_mature_content ?? false, hide_content_warnings: contentPrefs.data?.hide_content_warnings ?? false, hide_completed_stories: contentPrefs.data?.hide_completed_stories ?? false });
+      const mutedIds = (mutedRows.data ?? []).map((row: any) => row.muted_user_id);
+      const blockedIds = (blockedRows.data ?? []).map((row: any) => row.blocked_user_id);
+      const [mutedProfiles, blockedProfiles] = await Promise.all([
+        mutedIds.length ? supabase.from("profiles").select("id,username,display_name").in("id", mutedIds) : Promise.resolve({ data: [] }),
+        blockedIds.length ? supabase.from("profiles").select("id,username,display_name").in("id", blockedIds) : Promise.resolve({ data: [] })
+      ]);
+      setMutedAccounts((mutedProfiles.data ?? []).map((row: any) => ({ id: row.id, username: row.username, displayName: row.display_name || row.username })));
+      setBlockedAccounts((blockedProfiles.data ?? []).map((row: any) => ({ id: row.id, username: row.username, displayName: row.display_name || row.username })));
       const progressRows = readingProgress.data ?? [];
       setReadingStats({
         words: progressRows.reduce((total: number, row: any) => total + (row.words_read ?? 0), 0),
@@ -239,6 +256,54 @@ export function SettingsPanel() {
     finally { setSaving(false); }
   }
 
+  async function saveContentPreferences() {
+    setSaving(true); setError(""); setMessage("");
+    try {
+      const { error: preferenceError } = await (getSupabaseBrowserClient() as any).from("user_content_preferences").upsert({ user_id: userId, ...contentPreferences, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      if (preferenceError) throw preferenceError;
+      setMessage("Vos préférences de contenu sont enregistrées.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Impossible d'enregistrer ces préférences."); }
+    finally { setSaving(false); }
+  }
+
+  async function addAccountControl(kind: "muted" | "blocked") {
+    const targetUsername = accountLookup.trim().replace(/^@/, "").toLowerCase();
+    if (!targetUsername) { setError("Saisissez le pseudo du compte à ajouter."); return; }
+    setAccountActionLoading(true); setError(""); setMessage("");
+    try {
+      const supabase = getSupabaseBrowserClient() as any;
+      const { data: target, error: lookupError } = await supabase.from("profiles").select("id,username,display_name").eq("username", targetUsername).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!target) throw new Error("Aucun compte ne correspond à ce pseudo.");
+      if (target.id === userId) throw new Error("Vous ne pouvez pas ajouter votre propre compte.");
+      const table = kind === "muted" ? "user_muted_accounts" : "user_blocked_accounts";
+      const column = kind === "muted" ? "muted_user_id" : "blocked_user_id";
+      const { error: insertError } = await supabase.from(table).upsert({ user_id: userId, [column]: target.id }, { onConflict: "user_id," + column });
+      if (insertError) throw insertError;
+      const entry = { id: target.id, username: target.username, displayName: target.display_name || target.username };
+      if (kind === "muted") setMutedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
+      else setBlockedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
+      setAccountLookup("");
+      setMessage(kind === "muted" ? "Ce compte a été mis en sourdine." : "Ce compte a été bloqué.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Impossible d'ajouter ce compte."); }
+    finally { setAccountActionLoading(false); }
+  }
+
+  async function removeAccountControl(kind: "muted" | "blocked", targetId: string) {
+    setAccountActionLoading(true); setError(""); setMessage("");
+    try {
+      const supabase = getSupabaseBrowserClient() as any;
+      const table = kind === "muted" ? "user_muted_accounts" : "user_blocked_accounts";
+      const column = kind === "muted" ? "muted_user_id" : "blocked_user_id";
+      const { error: deleteError } = await supabase.from(table).delete().eq("user_id", userId).eq(column, targetId);
+      if (deleteError) throw deleteError;
+      if (kind === "muted") setMutedAccounts(current => current.filter(item => item.id !== targetId));
+      else setBlockedAccounts(current => current.filter(item => item.id !== targetId));
+      setMessage(kind === "muted" ? "Ce compte n'est plus en sourdine." : "Ce compte a été débloqué.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Impossible de retirer ce compte."); }
+    finally { setAccountActionLoading(false); }
+  }
+
   async function updateEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
     try {
@@ -297,19 +362,55 @@ export function SettingsPanel() {
     <button className="settings-logout" onClick={signOutEverywhere} disabled={saving}>Déconnexion</button>
   </div>;
 
-  const placeholderSections: Record<string, { title: string; description: string }> = {
-    content: { title: "Préférences de contenu", description: "Les filtres et préférences de découverte seront regroupés ici lorsqu'ils seront disponibles." },
-    muted: { title: "Comptes mis en sourdine", description: "Vous pourrez retrouver ici les comptes que vous choisissez de mettre en sourdine. Cette fonction n'est pas encore disponible." },
-    blocked: { title: "Comptes bloqués", description: "Vous pourrez retrouver ici les comptes que vous choisissez de bloquer. Cette fonction n'est pas encore disponible." },
-    about: { title: "À propos de Book-A-Boo", description: "Book-A-Boo est un espace indépendant dédié à la lecture, à l'écriture et à la découverte d'histoires." },
-    help: { title: "Aide & assistance", description: "Le centre d'aide et le contact d'assistance seront ajoutés ici. En attendant, vous pouvez nous signaler tout problème rencontré sur la plateforme." }
-  };
-  if (activeSection && placeholderSections[activeSection]) return <div className="settings-panel">
-    <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>BOOK-A-BOO</span></div>
-    <section className="settings-section" data-setting-group="profile"><div className="settings-section-heading"><h2>{placeholderSections[activeSection].title}</h2><p>{placeholderSections[activeSection].description}</p></div></section>
+  if (activeSection === "content") return <div className="settings-panel" data-active-section="content">
+    <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ & DÉCOUVERTE</span></div>
+    {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
+    <section className="settings-section">
+      <div className="settings-section-heading"><span>PRÉFÉRENCES DE CONTENU</span><h2>Ce que vous souhaitez découvrir</h2><p>Définissez les contenus que vous préférez ne pas voir apparaître dans votre espace.</p></div>
+      <label className="settings-toggle"><span><strong>Masquer les histoires réservées à un public averti</strong><small>Écarter les œuvres signalées comme destinées à un public averti.</small></span><input type="checkbox" checked={contentPreferences.hide_mature_content} onChange={e => setContentPreferences(current => ({ ...current, hide_mature_content: e.target.checked }))}/></label>
+      <label className="settings-toggle"><span><strong>Masquer les histoires avec avertissements de contenu</strong><small>Écarter les œuvres qui comportent des avertissements de contenu.</small></span><input type="checkbox" checked={contentPreferences.hide_content_warnings} onChange={e => setContentPreferences(current => ({ ...current, hide_content_warnings: e.target.checked }))}/></label>
+      <label className="settings-toggle"><span><strong>Masquer les histoires terminées</strong><small>Privilégier les œuvres encore en cours de publication.</small></span><input type="checkbox" checked={contentPreferences.hide_completed_stories} onChange={e => setContentPreferences(current => ({ ...current, hide_completed_stories: e.target.checked }))}/></label>
+      <button type="button" className="settings-save" onClick={saveContentPreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mes préférences"}</button>
+      <p className="settings-footnote">Ces choix sont enregistrés dans votre compte. Leur application à l'ensemble des recommandations et résultats de recherche nécessite encore leur raccordement aux filtres d'Explorer.</p>
+    </section>
   </div>;
 
-  return <div className="settings-panel" data-active-section={activeSection}>
+  if (activeSection === "muted" || activeSection === "blocked") {
+    const kind = activeSection;
+    const entries = kind === "muted" ? mutedAccounts : blockedAccounts;
+    return <div className="settings-panel" data-active-section={kind}>
+      <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ</span></div>
+      {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
+      <section className="settings-section">
+        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour ne plus voir les interactions de ce compte dans votre espace." : "Ajoutez un pseudo pour garder ce compte à l'écart de votre espace."}</p></div>
+        <form className="settings-inline-form" onSubmit={event => { event.preventDefault(); void addAccountControl(kind); }}>
+          <label>Pseudo du compte<input value={accountLookup} onChange={e => setAccountLookup(e.target.value)} placeholder="@pseudo" maxLength={24}/></label>
+          <button className="settings-save" disabled={accountActionLoading || !accountLookup.trim()}>{accountActionLoading ? "Veuillez patienter…" : "Ajouter"}</button>
+        </form>
+        <div className="settings-account-list">
+          {entries.length === 0 ? <p className="settings-footnote">Aucun compte dans cette liste pour le moment.</p> : entries.map(entry => <div className="settings-account-row" key={entry.id}><span><strong>{entry.displayName}</strong><small>@{entry.username}</small></span><button type="button" className="settings-danger" onClick={() => void removeAccountControl(kind, entry.id)} disabled={accountActionLoading}>{kind === "muted" ? "Retirer" : "Débloquer"}</button></div>)}
+        </div>
+      </section>
+    </div>;
+  }
+
+  if (activeSection === "about" || activeSection === "help") return <div className="settings-panel">
+    <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>BOOK-A-BOO</span></div>
+    <section className="settings-section">
+      {activeSection === "about" ? <>
+        <div className="settings-section-heading"><span>À PROPOS</span><h2>Book-A-Boo</h2><p>Un espace indépendant consacré à la lecture, à l'écriture et à la découverte d'histoires.</p></div>
+        <div className="settings-info-card"><strong>Lire. Écrire. Découvrir.</strong><p>Book-A-Boo permet aux lecteurs de découvrir des œuvres et aux auteurs de publier leurs histoires, de construire leur profil et de partager leur univers.</p><small>Book-A-Boo · Plateforme littéraire indépendante</small></div>
+      </> : <>
+        <div className="settings-section-heading"><span>ASSISTANCE</span><h2>Comment pouvons-nous vous aider ?</h2><p>Quelques repères pour utiliser Book-A-Boo.</p></div>
+        <div className="settings-help-list">
+          <details><summary>Je n'arrive pas à me connecter</summary><p>Vérifiez votre adresse e-mail et votre mot de passe. Si vous avez oublié votre mot de passe, utilisez le lien de réinitialisation depuis la page de connexion.</p></details>
+          <details><summary>Comment modifier mon profil ?</summary><p>Ouvrez Paramètres, puis Profil & compte. Vous pourrez modifier votre pseudo, votre biographie, votre photo et votre bannière.</p></details>
+          <details><summary>Comment publier une histoire ?</summary><p>Ouvrez Écrire, créez une œuvre, renseignez ses informations puis enregistrez votre brouillon ou publiez-le lorsque vous êtes prêt.</p></details>
+          <details><summary>Mes préférences sont-elles privées ?</summary><p>Les réglages de compte et vos statistiques de lecture sont associés à votre compte. Les informations visibles sur votre profil dépendent de vos réglages de confidentialité.</p></details>
+        </div>
+      </>}
+    </section>
+  </div>;  return <div className="settings-panel" data-active-section={activeSection}>
     <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>VOS PRÉFÉRENCES PERSONNELLES</span></div>
     {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
     <section className="settings-section" data-setting-group="profile">
