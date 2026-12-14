@@ -276,9 +276,11 @@ export function SettingsPanel() {
       if (lookupError) throw lookupError;
       if (!target) throw new Error("Aucun compte ne correspond à ce pseudo.");
       if (target.id === userId) throw new Error("Vous ne pouvez pas ajouter votre propre compte.");
+      const currentEntries = kind === "muted" ? mutedAccounts : blockedAccounts;
+      if (currentEntries.some(item => item.id === target.id)) throw new Error("Ce compte figure déjà dans cette liste.");
       const table = kind === "muted" ? "user_muted_accounts" : "user_blocked_accounts";
       const column = kind === "muted" ? "muted_user_id" : "blocked_user_id";
-      const { error: insertError } = await supabase.from(table).upsert({ user_id: userId, [column]: target.id }, { onConflict: "user_id," + column });
+      const { error: insertError } = await supabase.from(table).insert({ user_id: userId, [column]: target.id });
       if (insertError) throw insertError;
       const entry = { id: target.id, username: target.username, displayName: target.display_name || target.username };
       if (kind === "muted") setMutedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
