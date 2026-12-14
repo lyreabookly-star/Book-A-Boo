@@ -1762,3 +1762,17 @@ html[data-theme="light"] .site-header .brand-logo {
   mix-blend-mode: normal !important;
   opacity: 1 !important;
 }
+
+
+/* Bannière personnalisable des profils auteurs */
+.settings-banner-upload{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);background:rgba(255,255,255,.16)}
+.settings-banner-upload>strong{font-size:13px;color:var(--ink)}
+.settings-banner-upload>small{font-size:11px;line-height:1.6;color:var(--muted)}
+.settings-banner-preview{width:100%;aspect-ratio:3.8/1;min-height:105px;max-height:210px;border-radius:5px;background:linear-gradient(115deg,#342d29,#8a5949 55%,#c29b7c);background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-size:12px;letter-spacing:.04em;overflow:hidden}
+.settings-banner-actions{display:flex;gap:10px;flex-wrap:wrap}
+.public-profile-banner{width:100%;height:190px;border-radius:5px 5px 0 0;background:linear-gradient(115deg,#342d29,#8a5949 55%,#c29b7c);background-size:cover;background-position:center}
+.public-profile-banner.has-image{background-color:#332c28}
+.public-profile-heading{padding-top:25px}
+html[data-theme="dark"] .settings-banner-upload{border-color:#454840;background:#272925}
+html[data-theme="dark"] .settings-banner-upload>strong{color:#eeeae2}
+@media(max-width:620px){.public-profile-banner{height:125px}.settings-banner-preview{aspect-ratio:2.8/1;min-height:90px}}
