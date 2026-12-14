@@ -33,7 +33,7 @@ export function FirstLoginOnboarding({ userId, completed }: { userId: string; co
       const supabase = getSupabaseBrowserClient();
       const { error } = await supabase
         .from("profiles")
-        .update({ onboarding_completed: true, onboarding_intent: intent ?? null })
+        .update({ onboarding_completed: true, onboarding_intent: intent ?? null } as never)
         .eq("id", userId);
       if (error) {
         // Keep the choice usable if persistence fails; it can be shown again next session.
