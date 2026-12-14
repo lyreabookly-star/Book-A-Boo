@@ -2236,3 +2236,98 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
     min-height: 54px;
   }
 }
+
+
+/* Finition BAB : titres éditoriaux proportionnés, contenu prioritaire. */
+:where(
+  .section-heading h2,
+  .recent-publications-heading h2,
+  .editorial-heading h2,
+  .editorial-manager-heading h2,
+  .editorial-manager-list-heading h3,
+  .explore-section-heading h2,
+  .catalogue-intro h2,
+  .shelf-heading h2,
+  .explore-feature-copy h2,
+  .catalogue-bottom-cta h2,
+  .writer-coming-note h2,
+  .writer-dashboard-head h2,
+  .writer-panel-heading h2,
+  .admin-welcome h2,
+  .admin-section-heading h3,
+  .personal-library-intro h2,
+  .reading-lists-heading h3,
+  .story-interactions-heading h2,
+  .story-comments-title h3,
+  .settings-section-heading h2,
+  .empty-state h2,
+  .auth-placeholder h2,
+  .feature-panel h2
+) {
+  font-size: 21px;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+}
+.interior-hero h1 {
+  font-size: clamp(32px, 3.6vw, 42px);
+  line-height: 1.15;
+}
+:where(
+  .app-page .interior-content h3,
+  .admin-panel h3,
+  .editorial-manager h3,
+  .settings-section h3
+) {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.recent-publications-heading {
+  align-items: center;
+  margin-bottom: 20px;
+}
+.recent-publications-heading > div > .eyebrow,
+.recent-publications-heading > div > p {
+  display: none;
+}
+@media (max-width: 620px) {
+  :where(
+    .section-heading h2,
+    .recent-publications-heading h2,
+    .editorial-heading h2,
+    .editorial-manager-heading h2,
+    .editorial-manager-list-heading h3,
+    .explore-section-heading h2,
+    .catalogue-intro h2,
+    .shelf-heading h2,
+    .explore-feature-copy h2,
+    .catalogue-bottom-cta h2,
+    .writer-coming-note h2,
+    .writer-dashboard-head h2,
+    .writer-panel-heading h2,
+    .admin-welcome h2,
+    .admin-section-heading h3,
+    .personal-library-intro h2,
+    .reading-lists-heading h3,
+    .story-interactions-heading h2,
+    .story-comments-title h3,
+    .settings-section-heading h2,
+    .empty-state h2,
+    .auth-placeholder h2,
+    .feature-panel h2
+  ) {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .interior-hero h1 {
+    font-size: 30px;
+    line-height: 1.18;
+  }
+  :where(
+    .app-page .interior-content h3,
+    .admin-panel h3,
+    .editorial-manager h3,
+    .settings-section h3
+  ) {
+    font-size: 15px;
+  }
+}
