@@ -96,11 +96,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <div className="auth-card">
-      <div className="auth-card-heading">
-        <span className="auth-form-kicker">{isSignup ? "CRÉER VOTRE ESPACE" : "ACCÉDER À VOTRE ESPACE"}</span>
-        <h2>{isSignup ? "Commençons votre histoire." : "Ravi de vous retrouver."}</h2>
-        <p>{isSignup ? "Un compte pour retrouver vos lectures et partager vos propres histoires." : "Connectez-vous pour retrouver votre univers littéraire."}</p>
-      </div>
+      {isSignup && (
+        <div className="auth-card-heading">
+          <span className="auth-form-kicker">CRÉER VOTRE ESPACE</span>
+          <h2>Commençons votre histoire.</h2>
+          <p>Un compte pour retrouver vos lectures et partager vos propres histoires.</p>
+        </div>
+      )}
 
       <form className="auth-form" onSubmit={handleSubmit}>
         {isSignup && <>
