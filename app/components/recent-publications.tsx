@@ -95,16 +95,16 @@ export function RecentPublications() {
   if (loading || !stories.length) return null;
 
   const copy = locale === "en"
-    ? { eyebrow: "FRESHLY PUBLISHED", title: "Recent publications", intro: "Discover the latest public stories shared by the community.", by: "By", read: "Discover the story", all: "Explore all stories", more: "Read more", less: "Read less" }
+    ? { title: "Recent publications", by: "By", read: "Discover the story", all: "Explore all stories", more: "Read more", less: "Read less" }
     : locale === "es"
-    ? { eyebrow: "RECIÉN PUBLICADAS", title: "Publicaciones recientes", intro: "Descubre las últimas historias públicas compartidas por la comunidad.", by: "Por", read: "Descubrir la historia", all: "Explorar todas las historias", more: "Leer más", less: "Leer menos" }
+    ? { title: "Publicaciones recientes", by: "Por", read: "Descubrir la historia", all: "Explorar todas las historias", more: "Leer más", less: "Leer menos" }
     : locale === "pt"
-    ? { eyebrow: "RECÉM-PUBLICADAS", title: "Publicações recentes", intro: "Descubra as últimas histórias públicas partilhadas pela comunidade.", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias", more: "Ler mais", less: "Ler menos" }
-    : { eyebrow: "LES DERNIÈRES PARUTIONS", title: "Publications récentes", intro: "Découvrez les dernières histoires publiques partagées par la communauté.", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires", more: "Lire plus", less: "Lire moins" };
+    ? { title: "Publicações recentes", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias", more: "Ler mais", less: "Ler menos" }
+    : { title: "Publications récentes", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires", more: "Lire plus", less: "Lire moins" };
 
   return <section className="recent-publications" aria-label={copy.title}>
     <div className="recent-publications-heading">
-      <div><div className="eyebrow">{copy.eyebrow}</div><h2>{copy.title}</h2><p>{copy.intro}</p></div>
+      <div><h2>{copy.title}</h2></div>
       <Link href="/explorer" className="recent-publications-all">{copy.all}<ArrowUpRight size={15}/></Link>
     </div>
     <div className="recent-publications-grid">
