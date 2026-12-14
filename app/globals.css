@@ -2130,7 +2130,11 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
 }
 
 
-/* Hiérarchie éditoriale — titres de rubriques et d'espaces, sans effet d'affiche. */
+/* Hiérarchie éditoriale — titres de rubriques compacts et cohérents. */
+.interior-hero h1 {
+  font-size: clamp(32px, 4vw, 42px);
+  line-height: 1.15;
+}
 .app-page .settings-section-heading h2,
 .settings-section-heading h2,
 .recent-publications-heading h2,
@@ -2138,6 +2142,9 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
 .editorial-manager-heading h2,
 .editorial-manager-list-heading h3,
 .section-heading h2,
+.explore-section-heading h2,
+.catalogue-intro h2,
+.shelf-heading h2,
 .explore-feature-copy h2,
 .catalogue-bottom-cta h2,
 .writer-coming-note h2,
@@ -2152,16 +2159,16 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
 .empty-state h2,
 .auth-placeholder h2,
 .feature-panel h2 {
-  font-size: 24px;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 .settings-menu-row {
   font-size: 13px;
-  min-height: 62px;
+  min-height: 58px;
 }
 .settings-menu-heading {
-  padding: 13px 14px;
+  padding: 12px 14px;
   font-size: 10px;
 }
 .public-profile-works .explore-section-heading h2,
@@ -2174,6 +2181,10 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
   font-size: 11px;
 }
 @media (max-width: 620px) {
+  .interior-hero h1 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
   .app-page .settings-section-heading h2,
   .settings-section-heading h2,
   .recent-publications-heading h2,
@@ -2181,6 +2192,9 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
   .editorial-manager-heading h2,
   .editorial-manager-list-heading h3,
   .section-heading h2,
+  .explore-section-heading h2,
+  .catalogue-intro h2,
+  .shelf-heading h2,
   .explore-feature-copy h2,
   .catalogue-bottom-cta h2,
   .writer-coming-note h2,
@@ -2195,17 +2209,17 @@ html[data-theme="dark"] .settings-info-card{background:#272925;border-color:#454
   .empty-state h2,
   .auth-placeholder h2,
   .feature-panel h2 {
-    font-size: 21px;
-    line-height: 1.3;
+    font-size: 19px;
+    line-height: 1.35;
   }
   .settings-menu-row {
     font-size: 13px;
-    min-height: 58px;
+    min-height: 54px;
   }
   .public-profile-works .explore-section-heading h2,
   .public-profile-reading-lists .explore-section-heading h2,
   .public-profile-about .explore-section-heading h2,
   .public-profile-library .explore-section-heading h2 {
-    font-size: 20px;
+    font-size: 19px;
   }
 }
