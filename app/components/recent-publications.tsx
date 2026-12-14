@@ -24,6 +24,7 @@ export function RecentPublications() {
   const { locale } = useAppPreferences();
   const [stories, setStories] = useState<Array<{ story: Story; author: Author | null }>>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedSynopsis, setExpandedSynopsis] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -72,12 +73,12 @@ export function RecentPublications() {
   if (loading || !stories.length) return null;
 
   const copy = locale === "en"
-    ? { eyebrow: "FRESHLY PUBLISHED", title: "Recent publications", intro: "Discover the latest public stories shared by the community.", by: "By", read: "Discover the story", all: "Explore all stories" }
+    ? { eyebrow: "FRESHLY PUBLISHED", title: "Recent publications", intro: "Discover the latest public stories shared by the community.", by: "By", read: "Discover the story", all: "Explore all stories", more: "Read more", less: "Read less" }
     : locale === "es"
-    ? { eyebrow: "RECIÉN PUBLICADAS", title: "Publicaciones recientes", intro: "Descubre las últimas historias públicas compartidas por la comunidad.", by: "Por", read: "Descubrir la historia", all: "Explorar todas las historias" }
+    ? { eyebrow: "RECIÉN PUBLICADAS", title: "Publicaciones recientes", intro: "Descubre las últimas historias públicas compartidas por la comunidad.", by: "Por", read: "Descubrir la historia", all: "Explorar todas las historias", more: "Leer más", less: "Leer menos" }
     : locale === "pt"
-    ? { eyebrow: "RECÉM-PUBLICADAS", title: "Publicações recentes", intro: "Descubra as últimas histórias públicas partilhadas pela comunidade.", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias" }
-    : { eyebrow: "LES DERNIÈRES PARUTIONS", title: "Publications récentes", intro: "Découvrez les dernières histoires publiques partagées par la communauté.", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires" };
+    ? { eyebrow: "RECÉM-PUBLICADAS", title: "Publicações recentes", intro: "Descubra as últimas histórias públicas partilhadas pela comunidade.", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias", more: "Ler mais", less: "Ler menos" }
+    : { eyebrow: "LES DERNIÈRES PARUTIONS", title: "Publications récentes", intro: "Découvrez les dernières histoires publiques partagées par la communauté.", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires", more: "Lire plus", less: "Lire moins" };
 
   return <section className="recent-publications" aria-label={copy.title}>
     <div className="recent-publications-heading">
@@ -89,7 +90,7 @@ export function RecentPublications() {
         <Link href={"/histoire/" + story.slug} className={"recent-publication-cover recent-publication-cover-" + (index % 3) + (story.cover_url ? " has-cover" : "")} aria-label={story.title}>
           {story.cover_url ? <img src={story.cover_url} alt={"Couverture de " + story.title}/> : <><span>BAB / {String(index + 1).padStart(2, "0")}</span><BookOpen size={25}/><strong>{story.title}</strong><small>{story.genre || "Book-A-Boo"}</small></>}
         </Link>
-        <div className="recent-publication-copy"><h3><Link href={"/histoire/" + story.slug}>{story.title}</Link></h3><small>{copy.by} {author?.display_name || author?.username || "Book-A-Boo"}</small><p>{story.synopsis || story.genre || ""}</p><Link className="recent-publication-read" href={"/histoire/" + story.slug}>{copy.read}<ArrowUpRight size={14}/></Link></div>
+        <div className="recent-publication-copy"><h3><Link href={"/histoire/" + story.slug}>{story.title}</Link></h3><small>{copy.by} {author?.display_name || author?.username || "Book-A-Boo"}</small><p className={expandedSynopsis[story.id] ? "story-synopsis-expanded" : "story-synopsis-clamped"}>{story.synopsis || story.genre || ""}</p>{(story.synopsis || "").length > 180 && <button type="button" className="story-synopsis-toggle" onClick={() => setExpandedSynopsis(current => ({ ...current, [story.id]: !current[story.id] }))}>{expandedSynopsis[story.id] ? copy.less : copy.more}</button>}<Link className="recent-publication-read" href={"/histoire/" + story.slug}>{copy.read}<ArrowUpRight size={14}/></Link></div>
       </article>)}
     </div>
   </section>;
