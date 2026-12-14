@@ -28,6 +28,10 @@ export function SettingsPanel() {
   const [isPublic, setIsPublic] = useState(true);
   const [showLibrary, setShowLibrary] = useState(true);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [bannerPreviewUrl, setBannerPreviewUrl] = useState<string | null>(null);
+  const [bannerSaving, setBannerSaving] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [avatarZoom, setAvatarZoom] = useState(1);
@@ -38,9 +42,22 @@ export function SettingsPanel() {
   const [readingStats, setReadingStats] = useState({ words: 0, seconds: 0, stories: 0, chapters: 0 });
 
   useEffect(() => {
+    if (!bannerPreviewUrl) return;
+    return () => URL.revokeObjectURL(bannerPreviewUrl);
+  }, [bannerPreviewUrl]);
+
+  useEffect(() => {
     if (!avatarPreviewUrl) return;
     return () => URL.revokeObjectURL(avatarPreviewUrl);
   }, [avatarPreviewUrl]);
+
+  function selectBanner(file: File | null) {
+    if (bannerPreviewUrl) URL.revokeObjectURL(bannerPreviewUrl);
+    setBannerFile(file);
+    setBannerPreviewUrl(file ? URL.createObjectURL(file) : null);
+    setError("");
+    setMessage("");
+  }
 
   function selectAvatar(file: File | null) {
     if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
@@ -96,7 +113,7 @@ export function SettingsPanel() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.replace("/connexion?next=%2Fparametres"); return; }
       const [profile, privateProfile, prefs, readingPrefs, readingProgress] = await Promise.all([
-        supabase.from("profiles").select("username,display_name,bio,avatar_url,is_public,show_library_on_profile,preferred_language").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("username,display_name,bio,avatar_url,banner_url,is_public,show_library_on_profile,preferred_language").eq("id", user.id).maybeSingle(),
         supabase.from("profile_private").select("first_name,last_name").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_settings").select("theme,preferred_language,email_notifications,product_updates,notify_new_followers,notify_followed_author_stories,notify_story_comments,notify_story_reactions").eq("user_id", user.id).maybeSingle(),
         supabase.from("user_reading_preferences").select("tracking_enabled").eq("user_id", user.id).maybeSingle(),
@@ -109,6 +126,7 @@ export function SettingsPanel() {
       setDisplayName(profile.data?.display_name ?? "");
       setBio(profile.data?.bio ?? "");
       setAvatarUrl(profile.data?.avatar_url ?? null);
+      setBannerUrl(profile.data?.banner_url ?? null);
       setIsPublic(profile.data?.is_public ?? true);
       setShowLibrary(profile.data?.show_library_on_profile ?? true);
       setFirstName(privateProfile.data?.first_name ?? "");
@@ -159,6 +177,26 @@ export function SettingsPanel() {
       setAvatarUrl(publicUrl); selectAvatar(null); setMessage("Votre photo de profil a été recadrée et mise à jour.");
     } catch (e) { setError(e instanceof Error ? e.message : "Envoi de la photo impossible."); }
     finally { setAvatarSaving(false); }
+  }
+
+  async function uploadBanner() {
+    if (!bannerFile || !userId) return;
+    setBannerSaving(true); setError(""); setMessage("");
+    try {
+      if (!["image/jpeg","image/png","image/webp"].includes(bannerFile.type)) throw new Error("Choisissez une image JPG, PNG ou WebP.");
+      if (bannerFile.size > 5 * 1024 * 1024) throw new Error("La bannière ne doit pas dépasser 5 Mo.");
+      const extension = bannerFile.type === "image/png" ? "png" : bannerFile.type === "image/webp" ? "webp" : "jpg";
+      const supabase = getSupabaseBrowserClient() as any;
+      const path = `${userId}/banner.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, bannerFile, { upsert: true, contentType: bannerFile.type, cacheControl: "3600" });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+      const publicUrl = `${data.publicUrl}?v=${Date.now()}`;
+      const { error: profileError } = await supabase.from("profiles").update({ banner_url: publicUrl, updated_at: new Date().toISOString() }).eq("id", userId);
+      if (profileError) throw profileError;
+      setBannerUrl(publicUrl); selectBanner(null); setMessage("Votre bannière a été mise à jour.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Envoi de la bannière impossible."); }
+    finally { setBannerSaving(false); }
   }
 
   async function saveProfile() {
@@ -236,6 +274,13 @@ export function SettingsPanel() {
     <section className="settings-section">
       <div className="settings-section-heading"><span>01 / IDENTITÉ</span><h2>Votre compte</h2><p>Les informations qui définissent votre présence sur Book-A-Boo.</p></div>
       <form className="settings-form" onSubmit={event => { event.preventDefault(); void saveProfile(); }}>
+        <div className="settings-banner-upload settings-full">
+          <strong>Bannière du profil</strong>
+          <small>Ajoutez une image horizontale pour personnaliser votre page auteur. JPG, PNG ou WebP · 5 Mo maximum.</small>
+          <div className="settings-banner-preview" style={bannerPreviewUrl || bannerUrl ? { backgroundImage: `url("${bannerPreviewUrl || bannerUrl}")` } : undefined}>{!(bannerPreviewUrl || bannerUrl) && <span>Aperçu de votre bannière</span>}</div>
+          <div className="settings-file-picker"><label className="settings-file-button" htmlFor="bab-banner-file">{filePickerLabel}</label><span>{bannerFile ? bannerFile.name : noFileSelected}</span><input id="bab-banner-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => selectBanner(e.target.files?.[0] ?? null)} /></div>
+          {bannerFile && <div className="settings-banner-actions"><button type="button" className="settings-save" onClick={uploadBanner} disabled={bannerSaving}>{bannerSaving ? "Envoi…" : "Enregistrer la bannière"}</button><button type="button" className="settings-danger" onClick={() => selectBanner(null)} disabled={bannerSaving}>Annuler</button></div>}
+        </div>
         <div className="settings-avatar-upload settings-full">
           <div className="settings-avatar-preview">{(avatarPreviewUrl || avatarUrl) ? <img src={avatarPreviewUrl || avatarUrl || ""} alt="Aperçu de la photo de profil" style={{ objectPosition: `${avatarPositionX}% ${avatarPositionY}%`, transform: `scale(${avatarZoom})` }} /> : <span>{displayName.trim().charAt(0).toUpperCase() || username.charAt(0).toUpperCase() || "b."}</span>}</div>
           <div className="settings-avatar-copy"><strong>Photo de profil</strong><small>Choisissez une image JPG, PNG ou WebP · 5 Mo maximum. Vous pourrez ensuite ajuster le cadrage.</small><div className="settings-file-picker"><label className="settings-file-button" htmlFor="bab-avatar-file">{filePickerLabel}</label><span>{avatarFile ? avatarFile.name : noFileSelected}</span><input id="bab-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => selectAvatar(e.target.files?.[0] ?? null)} /></div></div>
