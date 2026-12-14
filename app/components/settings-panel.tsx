@@ -280,12 +280,12 @@ export function SettingsPanel() {
       if (currentEntries.some(item => item.id === target.id)) throw new Error("Ce compte figure déjà dans cette liste.");
       const table = kind === "muted" ? "user_muted_accounts" : "user_blocked_accounts";
       const column = kind === "muted" ? "muted_user_id" : "blocked_user_id";
-      const { error: insertError } = await supabase.from(table).insert({ user_id: userId, [column]: target.id });
-      if (insertError) throw insertError;
       if (kind === "blocked") {
         const { error: unfollowError } = await supabase.from("author_follows").delete().eq("follower_id", userId).eq("author_id", target.id);
         if (unfollowError) throw unfollowError;
       }
+      const { error: insertError } = await supabase.from(table).insert({ user_id: userId, [column]: target.id });
+      if (insertError) throw insertError;
       const entry = { id: target.id, username: target.username, displayName: target.display_name || target.username };
       if (kind === "muted") setMutedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
       else setBlockedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
