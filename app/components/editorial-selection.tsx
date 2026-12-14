@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { useAppPreferences } from "./app-preferences-provider";
 
 type PickRow = { id: string; story_id: string; position: number; eyebrow: string; editorial_note: string | null };
-type Story = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; author_id: string; cover_url: string | null };
+type Story = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; author_id: string; cover_url: string | null; audience_rating?: string; content_warnings?: string[] };
 type Author = { id: string; username: string; display_name: string | null };
 
 export function EditorialSelection() {
@@ -21,6 +21,21 @@ export function EditorialSelection() {
     async function load() {
       try {
         const supabase = getSupabaseBrowserClient() as any;
+        const { data: { user } } = await supabase.auth.getUser();
+        let excludedAuthors: string[] = [];
+        let hideMature = false;
+        let hideWarnings = false;
+        if (user) {
+          const [prefs, muted, blocked] = await Promise.all([
+            supabase.from("user_content_preferences").select("hide_mature_content,hide_content_warnings").eq("user_id", user.id).maybeSingle(),
+            supabase.from("user_muted_accounts").select("muted_user_id").eq("user_id", user.id),
+            supabase.from("user_blocked_accounts").select("blocked_user_id").eq("user_id", user.id)
+          ]);
+          if (prefs.error || muted.error || blocked.error) throw prefs.error || muted.error || blocked.error;
+          hideMature = prefs.data?.hide_mature_content ?? false;
+          hideWarnings = prefs.data?.hide_content_warnings ?? false;
+          excludedAuthors = [...(muted.data ?? []).map((row: any) => row.muted_user_id), ...(blocked.data ?? []).map((row: any) => row.blocked_user_id)];
+        }
         const { data: selection, error } = await supabase.from("editorial_selections")
           .select("id,story_id,position,eyebrow,editorial_note")
           .eq("is_active", true).order("position", { ascending: true }).limit(12);
@@ -29,10 +44,15 @@ export function EditorialSelection() {
         const ids = rows.map(row => row.story_id);
         if (!ids.length) { if (active) setPicks([]); return; }
         const { data: stories, error: storiesError } = await supabase.from("stories")
-          .select("id,slug,title,synopsis,genre,language,author_id,cover_url")
+          .select("id,slug,title,synopsis,genre,language,author_id,cover_url,audience_rating,content_warnings")
           .in("id", ids).eq("status", "published").eq("visibility", "public");
         if (storiesError) throw storiesError;
-        const list = (stories ?? []) as Story[];
+        const list = ((stories ?? []) as Story[]).filter(story => {
+          if (excludedAuthors.includes(story.author_id)) return false;
+          const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
+          const generalAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
+          return !(hideMature && !generalAudience) && !(hideWarnings && (story.content_warnings ?? []).length > 0);
+        });
         const authorIds = [...new Set(list.map(story => story.author_id))];
         let authorMap: Record<string, Author> = {};
         if (authorIds.length) {
