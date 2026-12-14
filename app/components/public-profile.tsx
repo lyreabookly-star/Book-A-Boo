@@ -8,7 +8,7 @@ import { useAppPreferences } from "./app-preferences-provider";
 import { AuthorFollowButton } from "./author-follow-button";
 import { ContentReportButton } from "./content-report-button";
 
-type Profile = { id: string; username: string; display_name: string | null; bio: string; avatar_url: string | null; is_public: boolean; show_library_on_profile: boolean };
+type Profile = { id: string; username: string; display_name: string | null; bio: string; avatar_url: string | null; banner_url: string | null; is_public: boolean; show_library_on_profile: boolean };
 type LibraryStory = { id: string; story: { id: string; title: string; synopsis: string; genre: string; language: string } | null };
 type PublishedStory = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; cover_url: string | null; published_at: string | null };
 type Follower = { id: string; username: string; display_name: string | null; avatar_url: string | null };
@@ -53,7 +53,7 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
       try {
         const supabase = getSupabaseBrowserClient() as any;
         const { data, error: profileError } = await supabase.from("profiles")
-          .select("id,username,display_name,bio,avatar_url,is_public,show_library_on_profile")
+          .select("id,username,display_name,bio,avatar_url,banner_url,is_public,show_library_on_profile")
           .eq("username", username).maybeSingle();
         if (profileError) throw profileError;
         if (!data || (!data.is_public && !allowPrivate)) throw new Error("PROFILE_NOT_AVAILABLE");
@@ -136,6 +136,7 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
   if (!profile) return <div className="personal-library-empty"><UserRound size={25}/><h2>{words.unavailable}</h2><p>{words.private}</p><Link href="/explorer" className="primary-button">{words.explore}</Link></div>;
 
   return <div className="public-profile-page">
+    <div className={`public-profile-banner${profile.banner_url ? " has-image" : ""}`} style={profile.banner_url ? { backgroundImage: `url("${profile.banner_url}")` } : undefined} aria-label="Bannière du profil" />
     <section className="public-profile-heading">
       {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span className="public-profile-avatar"><UserRound size={28}/></span>}
       <div className="public-profile-identity"><span className="catalogue-overline">{words.author}</span><h2>{profile.display_name || profile.username}</h2><p>@{profile.username}</p>
