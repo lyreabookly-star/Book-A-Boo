@@ -372,7 +372,7 @@ export function SettingsPanel() {
     <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ & DÉCOUVERTE</span></div>
     {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
     <section className="settings-section">
-      <div className="settings-section-heading"><span>PRÉFÉRENCES DE CONTENU</span><h2>Ce que vous souhaitez découvrir</h2><p>Définissez les contenus que vous préférez ne pas voir apparaître dans votre espace.</p></div>
+      <div className="settings-section-heading"><span>PRÉFÉRENCES DE CONTENU</span><p>Définissez les contenus que vous préférez ne pas voir apparaître dans votre espace.</p></div>
       <label className="settings-toggle"><span><strong>Masquer les histoires réservées à un public averti</strong><small>Écarter les œuvres signalées comme destinées à un public averti.</small></span><input type="checkbox" checked={contentPreferences.hide_mature_content} onChange={e => setContentPreferences(current => ({ ...current, hide_mature_content: e.target.checked }))}/></label>
       <label className="settings-toggle"><span><strong>Masquer les histoires avec avertissements de contenu</strong><small>Écarter les œuvres qui comportent des avertissements de contenu.</small></span><input type="checkbox" checked={contentPreferences.hide_content_warnings} onChange={e => setContentPreferences(current => ({ ...current, hide_content_warnings: e.target.checked }))}/></label>
       
@@ -388,7 +388,7 @@ export function SettingsPanel() {
       <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ</span></div>
       {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
       <section className="settings-section">
-        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour ne plus voir les histoires de ce compte dans les espaces de découverte." : "Ajoutez un pseudo pour empêcher ce compte et vous-même de consulter vos œuvres respectives lorsque vous êtes connectés."}</p></div>
+        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span>{kind === "blocked" ? <h2>Gérer les comptes bloqués</h2> : null}<p>{kind === "muted" ? "Ajoutez un pseudo pour ne plus voir les histoires de ce compte dans les espaces de découverte." : "Ajoutez un pseudo pour empêcher ce compte et vous-même de consulter vos œuvres respectives lorsque vous êtes connectés."}</p></div>
         <form className="settings-inline-form" onSubmit={event => { event.preventDefault(); void addAccountControl(kind); }}>
           <label>Pseudo du compte<input value={accountLookup} onChange={e => setAccountLookup(e.target.value)} placeholder="@pseudo" maxLength={24}/></label>
           <button className="settings-save" disabled={accountActionLoading || !accountLookup.trim()}>{accountActionLoading ? "Veuillez patienter…" : "Ajouter"}</button>
@@ -489,7 +489,7 @@ export function SettingsPanel() {
       <p className="settings-footnote">La vitesse moyenne en mots par minute sera affichée dès que suffisamment de données auront été recueillies. Le temps est compté uniquement lorsque la page est visible et que vous avez interagi récemment.</p>
     </section>}
     {activeSection === "privacy" && <section className="settings-section" data-setting-group="privacy">
-      <div className="settings-section-heading"><span>05 / CONFIDENTIALITÉ</span><h2>Ce que les autres voient</h2><p>Gardez le contrôle sur les informations visibles par les autres lecteurs.</p></div>
+      <div className="settings-section-heading"><span>05 / CONFIDENTIALITÉ</span><p>Gardez le contrôle sur les informations visibles par les autres lecteurs.</p></div>
       <label className="settings-toggle"><span><strong>Profil public</strong><small>Autoriser les autres lecteurs à consulter votre profil.</small></span><input type="checkbox" checked={isPublic} onChange={e=>setIsPublic(e.target.checked)}/></label>
       <label className="settings-toggle"><span><strong>Afficher ma bibliothèque sur mon profil</strong><small>Permettre aux visiteurs de voir les livres de votre bibliothèque.</small></span><input type="checkbox" checked={showLibrary} onChange={e=>setShowLibrary(e.target.checked)}/></label>
       <button type="button" className="settings-save" onClick={saveProfile} disabled={saving}>Enregistrer la confidentialité</button>
