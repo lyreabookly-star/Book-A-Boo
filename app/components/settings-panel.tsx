@@ -382,7 +382,7 @@ export function SettingsPanel() {
       <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ</span></div>
       {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
       <section className="settings-section">
-        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour masquer les histoires publiques de ce compte dans Explorer." : "Ajoutez un pseudo pour masquer les histoires publiques de ce compte dans Explorer."}</p></div>
+        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour ne plus voir les histoires de ce compte dans les espaces de découverte." : "Ajoutez un pseudo pour empêcher ce compte et vous-même de consulter vos œuvres respectives lorsque vous êtes connectés."}</p></div>
         <form className="settings-inline-form" onSubmit={event => { event.preventDefault(); void addAccountControl(kind); }}>
           <label>Pseudo du compte<input value={accountLookup} onChange={e => setAccountLookup(e.target.value)} placeholder="@pseudo" maxLength={24}/></label>
           <button className="settings-save" disabled={accountActionLoading || !accountLookup.trim()}>{accountActionLoading ? "Veuillez patienter…" : "Ajouter"}</button>
@@ -390,7 +390,7 @@ export function SettingsPanel() {
         <div className="settings-account-list">
           {entries.length === 0 ? <p className="settings-footnote">Aucun compte dans cette liste pour le moment.</p> : entries.map(entry => <div className="settings-account-row" key={entry.id}><span><strong>{entry.displayName}</strong><small>@{entry.username}</small></span><button type="button" className="settings-danger" onClick={() => void removeAccountControl(kind, entry.id)} disabled={accountActionLoading}>{kind === "muted" ? "Retirer" : "Débloquer"}</button></div>)}
         </div>
-        <p className="settings-footnote">Pour le moment, ces listes contrôlent l’affichage des histoires dans Explorer. Elles ne bloquent pas encore toutes les interactions sur la plateforme.</p>
+        <p className="settings-footnote">{kind === "muted" ? "La mise en sourdine masque les histoires de ce compte dans Explorer, les publications récentes et la sélection éditoriale. Elle ne bloque pas les commentaires ou les abonnements." : "Le blocage empêche la consultation mutuelle des histoires lorsque les deux comptes sont connectés et interdit les nouveaux abonnements, commentaires, réactions, votes et notes entre les deux comptes."}</p>
       </section>
     </div>;
   }
