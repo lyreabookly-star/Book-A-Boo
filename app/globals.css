@@ -1857,3 +1857,9 @@ html[data-theme="dark"] .public-profile-reading-list h3{color:#eeeae2}
 
 /* Logo : lorsque la palette est active, utiliser le fichier clair/sombre choisi par SiteHeader, sans filtre CSS. */
 html[data-palette] .site-header-app .brand-logo { filter:none!important; -webkit-filter:none!important; mix-blend-mode:normal!important; opacity:1!important; }
+
+
+/* Résumés : aperçu court et ouverture à la demande. */
+.story-synopsis-clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.story-synopsis-expanded{display:block;overflow:visible}
+.story-synopsis-toggle{display:inline-block;margin:2px 0 10px;padding:0;border:0;background:transparent;color:var(--accent);font:600 12px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
