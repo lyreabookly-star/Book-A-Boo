@@ -1911,3 +1911,76 @@ html[data-palette] .site-header-app .brand-logo { filter:none!important; -webkit
  .explore-live-author{font-size:8px}
  .explore-live-actions{gap:5px}
 }
+
+
+/* Système typographique BAB — une seule échelle, du mobile au desktop. */
+:root{
+  --bab-font-ui:var(--sans);
+  --bab-font-editorial:var(--serif);
+  --bab-size-caption:10px;
+  --bab-size-small:12px;
+  --bab-size-body:14px;
+  --bab-size-reading:16px;
+  --bab-size-card-title:18px;
+  --bab-size-section-title:clamp(24px,3vw,32px);
+  --bab-size-page-title:clamp(38px,5vw,60px);
+}
+html{font-family:var(--bab-font-ui)}
+body{font-family:var(--bab-font-ui);font-size:var(--bab-size-body);line-height:1.6}
+button,input,select,textarea{font-family:var(--bab-font-ui)}
+h1,h2,h3,h4,h5,h6{font-family:var(--bab-font-editorial)}
+.app-page{font-family:var(--bab-font-ui);font-size:var(--bab-size-body)}
+.app-page .interior-hero h1{font-size:var(--bab-size-page-title);line-height:1.1;letter-spacing:-.04em}
+.app-page .interior-hero>p{font-size:var(--bab-size-body);line-height:1.75}
+.app-page .interior-content p{font-size:var(--bab-size-body);line-height:1.7}
+.app-page .interior-content h2{font-size:var(--bab-size-section-title);line-height:1.2;letter-spacing:-.035em}
+.app-page .interior-content h3{font-size:var(--bab-size-card-title);line-height:1.3}
+.app-page .interior-content label,
+.app-page .interior-content input,
+.app-page .interior-content select,
+.app-page .interior-content textarea{font-size:13px;line-height:1.5}
+.site-header-app .main-nav{font-size:13px}
+.site-header-app .header-actions{font-size:12px}
+.site-header-app .signup-button,
+.site-header-app .primary-button{font-size:12px}
+.mobile-nav a{font-size:10px}
+.settings-menu-row{font-size:14px;line-height:1.45}
+.settings-menu-row small{font-size:11px;line-height:1.45}
+.settings-menu-heading{font-size:11px;letter-spacing:.06em}
+.settings-logout{font-size:13px}
+.settings-back button{font-size:11px}
+.story-meta,.catalogue-card-meta,.catalogue-cover-number,.catalogue-cover-bottom,
+.public-profile-work-meta,.public-profile-reading-list>span,.reading-list-visibility{font-size:10px}
+.story-card p,.catalogue-card p,.recent-publication-copy p,.editorial-card-copy p{font-size:12px;line-height:1.6}
+.story-card h3,.recent-publication-copy h3,.editorial-card-copy h3{font-size:var(--bab-size-card-title);line-height:1.25}
+.story-synopsis-toggle{font-size:12px}
+.explore-live-meta{font-size:9px;line-height:1.35}
+.explore-live-author{font-size:10px;line-height:1.4}
+.explore-live-card h3{font-size:15px;line-height:1.25}
+.profile-counts,.public-profile-stats,.public-profile-tabs a{font-size:12px}
+.public-profile-follower small,.public-profile-privacy-note,.public-profile-work p{font-size:11px;line-height:1.55}
+.admin-welcome h2{font-family:var(--bab-font-editorial)}
+.admin-welcome p,.admin-overview-grid button span{font-size:13px;line-height:1.6}
+.admin-stats span,.admin-member span,.admin-work span,.admin-log-list span{font-size:11px}
+.admin-report-top time,.admin-status,.admin-log-list article time{font-size:11px}
+@media(max-width:620px){
+  :root{
+    --bab-size-caption:10px;
+    --bab-size-small:11px;
+    --bab-size-body:14px;
+    --bab-size-reading:16px;
+    --bab-size-card-title:16px;
+    --bab-size-section-title:24px;
+    --bab-size-page-title:clamp(36px,9vw,46px);
+  }
+  .app-page .interior-hero h1{font-size:var(--bab-size-page-title)}
+  .app-page .interior-hero>p,.app-page .interior-content p{font-size:13px}
+  .app-page .interior-content h2{font-size:24px}
+  .site-header-app .main-nav{font-size:12px}
+  .mobile-nav a{font-size:10px}
+  .explore-live-meta{font-size:8px;line-height:1.3}
+  .explore-live-author{font-size:9px}
+  .explore-live-card h3{font-size:clamp(11px,3.3vw,14px)}
+  .recent-publication-copy p,.editorial-card-copy p{font-size:11px;line-height:1.5}
+  .story-meta,.catalogue-card-meta,.catalogue-cover-number,.catalogue-cover-bottom{font-size:9px}
+}
