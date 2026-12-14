@@ -74,7 +74,7 @@ export function EditorialManager() {
 
   return <div className="editorial-manager">
     <Link href="/" className="editorial-manager-back"><ArrowLeft size={15}/> Retour à l’accueil</Link>
-    <div className="editorial-manager-heading"><span>BOOK-A-BOO · ESPACE ÉDITORIAL</span><h2>Composer la sélection.</h2><p>Choisissez les histoires publiques à mettre en lumière sur la page d’accueil. Jusqu’à 12 œuvres peuvent être présentées.</p></div>
+    <div className="editorial-manager-heading"><h2>Composer la sélection.</h2><p>Choisissez les histoires publiques à mettre en lumière sur la page d’accueil. Jusqu’à 12 œuvres peuvent être présentées.</p></div>
     {error && <p className="editorial-manager-alert">{error}</p>}
     {message && <p className="editorial-manager-success"><Check size={15}/>{message}</p>}
     <form className="editorial-manager-form" onSubmit={addPick}>

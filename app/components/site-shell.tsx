@@ -6,6 +6,7 @@ import { Compass, Feather, House, UserRound, LogIn, ShieldCheck } from "lucide-r
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { InstallAppButton } from "./install-app-button";
 import { useAppPreferences } from "./app-preferences-provider";
+import { FirstLoginOnboarding } from "./first-login-onboarding";
 
 const items = [
   { href: "/", label: "Accueil", icon: House },
@@ -14,7 +15,7 @@ const items = [
   { href: "/profil", label: "Profil", icon: UserRound },
 ];
 
-type HeaderProfile = { id: string; avatarUrl: string | null; displayName: string | null };
+type HeaderProfile = { id: string; avatarUrl: string | null; displayName: string | null; onboardingCompleted: boolean };
 
 export function SiteHeader({ active = "/", hideGuestActions = false }: { active?: string; hideGuestActions?: boolean }) {
   const { theme } = useAppPreferences();
@@ -37,17 +38,18 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
         return;
       }
       const [{ data: profileData }, { data: membership }, { data: adminMembership }] = await Promise.all([
-        supabase.from("profiles").select("avatar_url, display_name").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("avatar_url, display_name, onboarding_completed").eq("id", userId).maybeSingle(),
         supabase.from("editorial_members").select("can_manage").eq("user_id", userId).eq("can_manage", true).maybeSingle(),
         supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
       ]);
-      const profileRecord = profileData as { avatar_url?: string | null; display_name?: string | null } | null;
+      const profileRecord = profileData as { avatar_url?: string | null; display_name?: string | null; onboarding_completed?: boolean } | null;
       const membershipRecord = membership as { can_manage?: boolean } | null;
       if (alive) {
         setProfile({
           id: userId,
           avatarUrl: profileRecord?.avatar_url ?? null,
           displayName: profileRecord?.display_name ?? null,
+          onboardingCompleted: profileRecord?.onboarding_completed === true,
         });
         setCanManageEditorial(membershipRecord?.can_manage === true);
         setCanManageAdministration(Boolean(adminMembership));
@@ -102,9 +104,10 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
     <nav className="mobile-nav" aria-label="Navigation mobile">
       {visibleItems.map(item => { const Icon = item.icon; return <Link key={item.href} href={item.href} className={active === item.href ? "active" : ""}><Icon size={19}/><span>{item.label}</span></Link>; })}
     </nav>
+    {authReady && profile && <FirstLoginOnboarding userId={profile.id} completed={profile.onboardingCompleted} />}
   </>;
 }
 
-export function InteriorPage({ active, eyebrow, title, description, children, compactHero = false }: { active: string; eyebrow: string; title: React.ReactNode; description: string; children?: React.ReactNode; compactHero?: boolean }) {
-  return <main className="app-page"><SiteHeader active={active}/><section className={`interior-hero${compactHero ? " interior-hero-compact" : ""}`}><div className="eyebrow"><span className="eyebrow-line"/>{eyebrow}</div><h1>{title}</h1><p>{description}</p></section><section className="interior-content">{children}</section><footer className="app-footer"><Link href="/">Book-A-Boo</Link><span>Chaque histoire ouvre un monde.</span></footer></main>;
+export function InteriorPage({ active, eyebrow, title, description, children, compactHero = false, hideFooterTagline = false }: { active: string; eyebrow: string; title: React.ReactNode; description: string; children?: React.ReactNode; compactHero?: boolean; hideFooterTagline?: boolean }) {
+  return <main className="app-page"><SiteHeader active={active}/><section className={`interior-hero${compactHero ? " interior-hero-compact" : ""}`}>{eyebrow && <div className="eyebrow"><span className="eyebrow-line"/>{eyebrow}</div>}{title && <h1>{title}</h1>}{description && <p>{description}</p>}</section><section className="interior-content">{children}</section><footer className="app-footer"><Link href="/">Book-A-Boo</Link>{!hideFooterTagline && <span>Chaque histoire ouvre un monde.</span>}</footer></main>;
 }

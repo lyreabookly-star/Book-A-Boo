@@ -9,7 +9,7 @@ import { useAppPreferences } from "./app-preferences-provider";
 
 type LibraryRow = { id: string; status: "reading" | "to_read" | "completed"; updated_at: string; story: { id: string; title: string; synopsis: string; genre: string; language: string; author_id: string; cover_url: string | null } | null };
 type Author = { id: string; username: string; display_name: string | null };
-type ReadingList = { id: string; name: string; items: string[] };
+type ReadingList = { id: string; name: string; items: string[]; is_public: boolean };
 
 export function LibraryPageClient() {
   const router = useRouter();
@@ -31,7 +31,7 @@ export function LibraryPageClient() {
     loginButton: locale === "en" ? "Log in" : locale === "es" ? "Iniciar sesión" : locale === "pt" ? "Entrar" : "Me connecter",
     loading: locale === "en" ? "Loading your library…" : locale === "es" ? "Cargando tu biblioteca…" : locale === "pt" ? "Carregando sua biblioteca…" : "Chargement de votre bibliothèque…",
     empty: locale === "en" ? "This shelf is empty" : locale === "es" ? "Esta estantería está vacía" : locale === "pt" ? "Esta estante está vazia" : "Cette étagère est vide",
-    emptyText: locale === "en" ? "Save a story from Explorer to find it here." : locale === "es" ? "Guarda una historia desde Explorar para encontrarla aquí." : locale === "pt" ? "Salve uma história em Explorar para encontrá-la aqui." : "Enregistrez une histoire depuis Explorer pour la retrouver ici.",
+    emptyText: locale === "en" ? "No stories." : locale === "es" ? "Sin historias." : locale === "pt" ? "Nenhuma história." : "Aucune histoire.",
     explore: locale === "en" ? "Explore stories" : locale === "es" ? "Explorar historias" : locale === "pt" ? "Explorar histórias" : "Explorer les histoires",
     remove: locale === "en" ? "Remove" : locale === "es" ? "Quitar" : locale === "pt" ? "Remover" : "Retirer",
     reading: locale === "en" ? "Currently reading" : locale === "es" ? "Leyendo" : locale === "pt" ? "Lendo" : "En cours",
@@ -56,11 +56,11 @@ export function LibraryPageClient() {
           .eq("user_id", user.id).order("updated_at", { ascending: false });
         if (queryError) throw queryError;
         const list = (data ?? []) as LibraryRow[];
-        const { data: savedLists, error: listsError } = await supabase.from("user_reading_lists").select("id,name").eq("user_id", user.id).order("created_at", { ascending: false });
+        const { data: savedLists, error: listsError } = await supabase.from("user_reading_lists").select("id,name,is_public").eq("user_id", user.id).order("created_at", { ascending: false });
         if (listsError) throw listsError;
         const { data: listItems, error: itemsError } = await supabase.from("user_reading_list_items").select("list_id,story_id");
         if (itemsError) throw itemsError;
-        const mappedLists = (savedLists ?? []).map((item: {id:string;name:string}) => ({...item, items:(listItems ?? []).filter((entry: {list_id:string;story_id:string}) => entry.list_id === item.id).map((entry: {list_id:string;story_id:string}) => entry.story_id)}));
+        const mappedLists = (savedLists ?? []).map((item: {id:string;name:string;is_public:boolean}) => ({...item, items:(listItems ?? []).filter((entry: {list_id:string;story_id:string}) => entry.list_id === item.id).map((entry: {list_id:string;story_id:string}) => entry.story_id)}));
         const ids = [...new Set(list.map(row => row.story?.author_id).filter(Boolean))] as string[];
         let authorMap: Record<string, Author> = {};
         if (ids.length) {
@@ -88,7 +88,7 @@ export function LibraryPageClient() {
     const supabase = getSupabaseBrowserClient() as any;
     const { data, error: insertError } = await supabase.from("user_reading_lists").insert({ user_id: userId, name }).select("id,name").single();
     if (insertError) { setListError(insertError.code === "23505" ? "Une liste porte déjà ce nom." : insertError.message); return; }
-    setReadingLists(items => [{ ...data, items: [] }, ...items]);
+    setReadingLists(items => [{ ...data, items: [], is_public: false }, ...items]);
     setNewListName("");
   }
 
@@ -99,6 +99,14 @@ export function LibraryPageClient() {
     const { error: insertError } = await supabase.from("user_reading_list_items").insert({ list_id: listId, story_id: storyId });
     if (insertError && insertError.code !== "23505") { setListError(insertError.message); return; }
     setReadingLists(items => items.map(list => list.id === listId && !list.items.includes(storyId) ? { ...list, items: [...list.items, storyId] } : list));
+  }
+
+  async function toggleReadingListVisibility(list: ReadingList) {
+    const next = !list.is_public;
+    const supabase = getSupabaseBrowserClient() as any;
+    const { error: updateError } = await supabase.from("user_reading_lists").update({ is_public: next, updated_at: new Date().toISOString() }).eq("id", list.id).eq("user_id", userId);
+    if (updateError) { setListError(updateError.message); return; }
+    setReadingLists(items => items.map(item => item.id === list.id ? { ...item, is_public: next } : item));
   }
 
   async function deleteReadingList(listId: string) {
@@ -134,15 +142,11 @@ export function LibraryPageClient() {
   ];
 
   return <div className="library-live">
-    <div className="personal-library-intro">
-      <div><span className="catalogue-overline">{locale === "en" ? "YOUR READING SPACE" : locale === "es" ? "TU ESPACIO DE LECTURA" : locale === "pt" ? "SEU ESPAÇO DE LEITURA" : "VOTRE ESPACE DE LECTURE"}</span><h2>{locale === "en" ? <>A library that <em>follows you.</em></> : locale === "es" ? <>Una biblioteca a <em>tu ritmo.</em></> : locale === "pt" ? <>Uma biblioteca no <em>seu ritmo.</em></> : <>Une bibliothèque à <em>votre image.</em></>}</h2><p>{locale === "en" ? "Keep the stories you love close and organize your reading." : locale === "es" ? "Guarda cerca las historias que te gustan y organiza tus lecturas." : locale === "pt" ? "Mantenha por perto as histórias que ama e organize suas leituras." : "Gardez près de vous les histoires que vous aimez et organisez vos lectures."}</p></div>
-      <div className="library-privacy"><Clock3 size={16}/><span>{locale === "en" ? "Your reading, your pace" : locale === "es" ? "Tu lectura, tu ritmo" : locale === "pt" ? "Sua leitura, seu ritmo" : "Vos lectures, votre rythme"}</span></div>
-    </div>
     <div className="library-summary-line"><span>{rows.length} {copy.total}</span><label><ArrowUpDown size={15}/><select value={sort} onChange={e => setSort(e.target.value as "recent" | "title")} aria-label={locale === "en" ? "Sort library" : locale === "es" ? "Ordenar biblioteca" : locale === "pt" ? "Ordenar biblioteca" : "Trier la bibliothèque"}><option value="recent">{copy.sortRecent}</option><option value="title">{copy.sortTitle}</option></select></label></div>
     <div className="personal-library-tabs library-live-tabs">
       {tabs.map(tab => { const Icon = tab.icon; return <button type="button" key={tab.id} className={active === tab.id ? "personal-library-tab active" : "personal-library-tab"} onClick={() => setActive(tab.id)}><Icon size={17}/><span><strong>{tab.label}</strong><small>{rows.filter(row => row.status === tab.id).length} {locale === "en" ? "stories" : locale === "es" ? "historias" : locale === "pt" ? "histórias" : "histoires"}</small></span></button>; })}
     </div>
-<section className="reading-lists-panel"><div className="reading-lists-heading"><div><span className="catalogue-overline">VOS COLLECTIONS</span><h3>Listes de lecture</h3></div><span>{readingLists.length}</span></div><form className="reading-list-create" onSubmit={createReadingList}><input value={newListName} onChange={e => setNewListName(e.target.value)} maxLength={60} placeholder="Ex. : Mes coups de cœur" aria-label="Nom de la nouvelle liste"/><button type="submit" disabled={!newListName.trim()}><Plus size={15}/>Créer</button></form>{readingLists.length > 0 && <div className="reading-list-chips"><button type="button" className={!selectedList ? "active" : ""} onClick={() => setSelectedList("")}>Toutes</button>{readingLists.map(list => <span key={list.id}><button type="button" className={selectedList === list.id ? "active" : ""} onClick={() => setSelectedList(selectedList === list.id ? "" : list.id)}>{list.name} ({list.items.length})</button><button type="button" className="reading-list-delete" aria-label={`Supprimer ${list.name}`} onClick={() => void deleteReadingList(list.id)}>×</button></span>)}</div>}</section>
+<section className="reading-lists-panel"><div className="reading-lists-heading"><div><span className="catalogue-overline">VOS COLLECTIONS</span><h3>Listes de lecture</h3></div><span>{readingLists.length}</span></div><form className="reading-list-create" onSubmit={createReadingList}><input value={newListName} onChange={e => setNewListName(e.target.value)} maxLength={60} placeholder="Ex. : Mes coups de cœur" aria-label="Nom de la nouvelle liste"/><button type="submit" disabled={!newListName.trim()}><Plus size={15}/>Créer</button></form>{readingLists.length > 0 && <div className="reading-list-chips"><button type="button" className={!selectedList ? "active" : ""} onClick={() => setSelectedList("")}>Toutes</button>{readingLists.map(list => <span key={list.id}><button type="button" className={selectedList === list.id ? "active" : ""} onClick={() => setSelectedList(selectedList === list.id ? "" : list.id)}>{list.name} ({list.items.length})</button><button type="button" className="reading-list-visibility" onClick={() => void toggleReadingListVisibility(list)} aria-label={list.is_public ? `Rendre ${list.name} privée` : `Rendre ${list.name} publique`}>{list.is_public ? "Publique" : "Privée"}</button><button type="button" className="reading-list-delete" aria-label={`Supprimer ${list.name}`} onClick={() => void deleteReadingList(list.id)}>×</button></span>)}</div>}</section>
     {(error || listError) && <p className="auth-feedback auth-error" role="alert">{error || listError}</p>}
     {visibleRows.length ? <div className="library-live-grid">
       {visibleRows.map(row => { const story = row.story!; return <article className="library-live-card" key={row.id}>
@@ -153,6 +157,6 @@ export function LibraryPageClient() {
         </div>
       </article>; })}
     </div> : <div className="personal-library-empty library-live-empty"><span className="personal-library-empty-icon"><Bookmark size={25}/></span><h2>{copy.empty}</h2><p>{copy.emptyText}</p><Link href="/explorer" className="primary-button">{copy.explore}</Link></div>}
-    <p className="personal-library-note"><Clock3 size={16}/><span>{locale === "en" ? "You can change a story's shelf whenever you like. Public sharing follows your profile privacy settings." : locale === "es" ? "Puedes cambiar una historia de estantería cuando quieras. La visibilidad pública depende de la privacidad de tu perfil." : locale === "pt" ? "Você pode mudar uma história de estante quando quiser. A visibilidade pública segue as configurações de privacidade do seu perfil." : "Vous pouvez changer une histoire d'étagère à tout moment. Le partage public suit les réglages de confidentialité de votre profil."}</span></p>
+
   </div>;
 }

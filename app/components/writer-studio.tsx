@@ -112,7 +112,7 @@ export function WriterStudio() {
       <div className="writer-dashboard-head">
         <div>
           <span className="writer-welcome">{t.personal}</span>
-          <h2>{t.dashboard} <em>{t.author}</em></h2>
+          
           <p>{t.saved}</p>
         </div>
         <div className="writer-avatar"><Feather size={25} /></div>

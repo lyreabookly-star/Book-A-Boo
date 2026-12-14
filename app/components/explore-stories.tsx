@@ -120,7 +120,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
   };
 
   return <section className="explore-live-section" id="histoires-publiees">
-    <div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> BOOK-A-BOO</span><h2>{labels.title}</h2></div><span className="shelf-index">{stories.length.toString().padStart(2,"0")} {locale === "en" ? "STORIES" : locale === "es" ? "HISTORIAS" : locale === "pt" ? "HISTÓRIAS" : "HISTOIRES"}</span></div>
+    <div className="explore-section-heading"><div><h2>{labels.title}</h2></div><span className="shelf-index">{stories.length.toString().padStart(2,"0")} {locale === "en" ? "STORIES" : locale === "es" ? "HISTORIAS" : locale === "pt" ? "HISTÓRIAS" : "HISTOIRES"}</span></div>
     <div className="explore-live-filters">
       <label><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={labels.search}/></label>
       <button type="button" className={`explore-genre-toggle${genre ? " active" : ""}`} aria-expanded={genresOpen} onClick={() => setGenresOpen(open => !open)}>
