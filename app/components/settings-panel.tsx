@@ -412,9 +412,9 @@ export function SettingsPanel() {
       </>}
     </section>
   </div>;  return <div className="settings-panel" data-active-section={activeSection}>
-    <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>VOS PRÉFÉRENCES PERSONNELLES</span></div>
+    <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>{({profile:"PROFIL & COMPTE",notifications:"NOTIFICATIONS",reading:"PRÉFÉRENCES DE LECTURE",appearance:"APPARENCE",privacy:"CONFIDENTIALITÉ DU PROFIL",security:"SÉCURITÉ DU COMPTE",language:"LANGUE DE L’INTERFACE"})[activeSection ?? ""] || "PARAMÈTRES"}</span></div>
     {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
-    <section className="settings-section" data-setting-group="profile">
+    {activeSection === "profile" && <section className="settings-section" data-setting-group="profile">
       <div className="settings-section-heading"><span>01 / IDENTITÉ</span><h2>Votre compte</h2><p>Les informations qui définissent votre présence sur Book-A-Boo.</p></div>
       <form className="settings-form" onSubmit={event => { event.preventDefault(); void saveProfile(); }}>
         <div className="settings-banner-upload settings-full">
@@ -446,13 +446,13 @@ export function SettingsPanel() {
         <label className="settings-full">Biographie<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={300} rows={3}/><small>{bio.length}/300 {locale === "en" ? "characters" : locale === "es" ? "caracteres" : locale === "pt" ? "caracteres" : "caractères"}</small></label>
         <div className="settings-full"><button type="submit" className="settings-save" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mon profil"}</button></div>
       </form>
-    </section>
-    <section className="settings-section" data-setting-group="security">
+    </section>}>
+    {activeSection === "security" && <section className="settings-section" data-setting-group="security">
       <div className="settings-section-heading"><span>02 / CONNEXION</span><h2>Adresse e-mail</h2><p>{currentEmailLabel}<strong>{email}</strong>{emailConfirmationNote}</p></div>
       <form className="settings-inline-form" onSubmit={updateEmail}><label>Nouvelle adresse e-mail<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} required/></label><button className="settings-save" disabled={saving || newEmail.trim()===email}>Modifier l'adresse</button></form>
       <form className="settings-inline-form" onSubmit={updatePassword}><label>Nouveau mot de passe<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} placeholder={passwordPlaceholder} required/></label><button className="settings-save" disabled={saving || newPassword.length<8}>Changer le mot de passe</button></form>
-    </section>
-    <section className="settings-section" data-setting-group="appearance">
+    </section>}>
+    {activeSection === "appearance" && <section className="settings-section" data-setting-group="appearance">
       <div className="settings-section-heading"><span>03 / APPARENCE</span><h2>Thème et couleurs</h2><p>Choisissez vos préférences de lecture et de navigation.</p></div>
       <div className="settings-choice-row"><div><strong>Thème de l'interface</strong><small>Clair ou sombre</small></div><div className="settings-choice-buttons"><button type="button" className={settings.theme==="light"?"chosen":""} onClick={()=>update("theme","light")}>Clair</button><button type="button" className={settings.theme==="dark"?"chosen":""} onClick={()=>update("theme","dark")}>Sombre</button></div></div>
       <div className="settings-palette-block"><strong>Palette de couleurs</strong><small>Le choix transforme les couleurs de tout le site, uniquement pour vous.</small><div className="settings-palette-grid">
@@ -463,13 +463,13 @@ export function SettingsPanel() {
         <button type="button" className={palette==="noctis"?"chosen":""} onClick={()=>setPalette(palette === "noctis" ? "none" : "noctis")}><i style={{background:"#1f2235",borderColor:"#e3a419"}}/>Noctis</button>
       </div></div>
       <button className="settings-save" onClick={savePreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mes préférences"}</button>
-    </section>
-    <section className="settings-section" data-setting-group="language">
+    </section>}>
+    {activeSection === "language" && <section className="settings-section" data-setting-group="language">
       <div className="settings-section-heading"><span>04 / LANGUE</span><h2>Langue de l’interface</h2><p>Choisissez la langue utilisée dans les menus et les réglages de Book-A-Boo.</p></div>
       <div className="settings-choice-row"><div><strong>Langue préférée</strong><small>Votre choix est enregistré dans votre compte</small></div><select value={settings.preferred_language} onChange={e=>update("preferred_language",e.target.value as Settings["preferred_language"])}><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></div>
       <button className="settings-save" onClick={savePreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer la langue"}</button>
-    </section>
-    <section className="settings-section" data-setting-group="reading">
+    </section>}>
+    {activeSection === "reading" && <section className="settings-section" data-setting-group="reading">
       <div className="settings-section-heading"><span>04 / LECTURE</span><h2>{locale === "en" ? "My reading rhythm" : locale === "es" ? "Mi ritmo de lectura" : locale === "pt" ? "Meu ritmo de leitura" : "Mon rythme de lecture"}</h2><p>{locale === "en" ? "Track your reading time and progress privately." : locale === "es" ? "Sigue tu tiempo y progreso de lectura de forma privada." : locale === "pt" ? "Acompanhe seu tempo e progresso de leitura de forma privada." : "Suivez votre temps et votre progression de lecture en toute confidentialité."}</p></div>
       <label className="settings-toggle"><span><strong>{locale === "en" ? "Reading tracking" : locale === "es" ? "Seguimiento de lectura" : locale === "pt" ? "Acompanhamento de leitura" : "Suivi de lecture"}</strong><small>{locale === "en" ? "Save chapter position, active time and estimated words read. Your data stays private." : locale === "es" ? "Guarda la posición del capítulo, el tiempo activo y las palabras estimadas. Tus datos son privados." : locale === "pt" ? "Salva a posição do capítulo, o tempo ativo e as palavras estimadas. Seus dados são privados." : "Enregistre la position dans le chapitre, le temps actif et les mots estimés. Vos données restent privées."}</small></span><input type="checkbox" checked={readingTrackingEnabled} onChange={e=>setReadingTrackingEnabled(e.target.checked)}/></label>
       <button type="button" className="settings-save" onClick={saveReadingTracking} disabled={saving}>{locale === "en" ? "Save reading settings" : locale === "es" ? "Guardar ajustes de lectura" : locale === "pt" ? "Salvar ajustes de leitura" : "Enregistrer le suivi de lecture"}</button>
@@ -481,14 +481,14 @@ export function SettingsPanel() {
         <div><strong>{readingStats.seconds > 0 ? Math.round(readingStats.words / (readingStats.seconds / 60)) : "—"}</strong><small>Vitesse moyenne (mots/min)</small></div>
       </div>
       <p className="settings-footnote">La vitesse moyenne en mots par minute sera affichée dès que suffisamment de données auront été recueillies. Le temps est compté uniquement lorsque la page est visible et que vous avez interagi récemment.</p>
-    </section>
-    <section className="settings-section" data-setting-group="privacy">
+    </section>}>
+    {activeSection === "privacy" && <section className="settings-section" data-setting-group="privacy">
       <div className="settings-section-heading"><span>05 / CONFIDENTIALITÉ</span><h2>Ce que les autres voient</h2><p>Gardez le contrôle sur les informations visibles par les autres lecteurs.</p></div>
       <label className="settings-toggle"><span><strong>Profil public</strong><small>Autoriser les autres lecteurs à consulter votre profil.</small></span><input type="checkbox" checked={isPublic} onChange={e=>setIsPublic(e.target.checked)}/></label>
       <label className="settings-toggle"><span><strong>Afficher ma bibliothèque sur mon profil</strong><small>Permettre aux visiteurs de voir les livres de votre bibliothèque.</small></span><input type="checkbox" checked={showLibrary} onChange={e=>setShowLibrary(e.target.checked)}/></label>
       <button type="button" className="settings-save" onClick={saveProfile} disabled={saving}>Enregistrer la confidentialité</button>
-    </section>
-    <section className="settings-section" data-setting-group="notifications">
+    </section>}>
+    {activeSection === "notifications" && <section className="settings-section" data-setting-group="notifications">
       <div className="settings-section-heading"><span>06 / MESSAGES</span><h2>Notifications</h2><p>Choisissez les alertes que vous souhaitez recevoir sur Book-A-Boo.</p></div>
       <label className="settings-toggle"><span><strong>{locale === "en" ? "Email notifications (not available yet)" : locale === "es" ? "Notificaciones por correo (aún no disponibles)" : locale === "pt" ? "Notificações por e-mail (ainda indisponíveis)" : "Notifications par e-mail (pas encore disponibles)"}</strong><small>{locale === "en" ? "Email delivery is not connected yet. This option will be enabled when sending is implemented." : locale === "es" ? "El envío de correos aún no está conectado. Esta opción se activará cuando esté implementado." : locale === "pt" ? "O envio de e-mails ainda não está conectado. Esta opção será ativada quando estiver implementado." : "L’envoi d’e-mails n’est pas encore connecté. Cette option sera activée lorsque l’envoi sera disponible."}</small></span><input type="checkbox" checked={false} disabled aria-label={locale === "en" ? "Email notifications unavailable" : locale === "es" ? "Notificaciones por correo no disponibles" : locale === "pt" ? "Notificações por e-mail indisponíveis" : "Notifications par e-mail indisponibles"}/></label>
       <label className="settings-toggle"><span><strong>Nouveautés Book-A-Boo</strong><small>Recevoir les actualités et annonces de la plateforme.</small></span><input type="checkbox" checked={settings.product_updates} onChange={e=>update("product_updates",e.target.checked)}/></label>
@@ -497,11 +497,11 @@ export function SettingsPanel() {
       <label className="settings-toggle"><span><strong>{locale === "en" ? "New comments" : locale === "es" ? "Nuevos comentarios" : locale === "pt" ? "Novos comentários" : "Nouveaux commentaires"}</strong><small>{locale === "en" ? "Get notified when a reader comments on one of your works." : locale === "es" ? "Recibe una notificación cuando alguien comente una de tus obras." : locale === "pt" ? "Receba uma notificação quando alguém comentar uma de suas obras." : "Être averti lorsqu’un lecteur commente l’une de vos œuvres."}</small></span><input type="checkbox" checked={settings.notify_story_comments} onChange={e=>update("notify_story_comments",e.target.checked)}/></label>
       <label className="settings-toggle"><span><strong>{locale === "en" ? "New reactions" : locale === "es" ? "Nuevas reacciones" : locale === "pt" ? "Novas reações" : "Nouvelles réactions"}</strong><small>{locale === "en" ? "Get notified when a reader reacts to one of your works." : locale === "es" ? "Recibe una notificación cuando alguien reaccione a una de tus obras." : locale === "pt" ? "Receba uma notificação quando alguém reagir a uma de suas obras." : "Être averti lorsqu’un lecteur réagit à l’une de vos œuvres."}</small></span><input type="checkbox" checked={settings.notify_story_reactions} onChange={e=>update("notify_story_reactions",e.target.checked)}/></label>
       <button className="settings-save" onClick={savePreferences} disabled={saving}>Enregistrer les notifications</button>
-    </section>
-    <section className="settings-section settings-security" data-setting-group="security">
+    </section>}>
+    {activeSection === "security" && <section className="settings-section settings-security" data-setting-group="security">
       <div className="settings-section-heading"><span>07 / SÉCURITÉ</span><h2>Vos sessions</h2><p>Vous pouvez fermer votre compte sur tous les appareils connectés. Vous devrez vous reconnecter ensuite.</p></div>
       <button className="settings-danger" onClick={signOutEverywhere} disabled={saving}>Me déconnecter de tous les appareils</button>
       <p className="settings-footnote">La suppression définitive du compte nécessite une procédure sécurisée distincte ; elle n'est pas proposée ici pour éviter toute suppression accidentelle.</p>
-    </section>
+    </section>}>
   </div>;
 }
