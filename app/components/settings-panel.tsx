@@ -369,9 +369,9 @@ export function SettingsPanel() {
       <div className="settings-section-heading"><span>PRÉFÉRENCES DE CONTENU</span><h2>Ce que vous souhaitez découvrir</h2><p>Définissez les contenus que vous préférez ne pas voir apparaître dans votre espace.</p></div>
       <label className="settings-toggle"><span><strong>Masquer les histoires réservées à un public averti</strong><small>Écarter les œuvres signalées comme destinées à un public averti.</small></span><input type="checkbox" checked={contentPreferences.hide_mature_content} onChange={e => setContentPreferences(current => ({ ...current, hide_mature_content: e.target.checked }))}/></label>
       <label className="settings-toggle"><span><strong>Masquer les histoires avec avertissements de contenu</strong><small>Écarter les œuvres qui comportent des avertissements de contenu.</small></span><input type="checkbox" checked={contentPreferences.hide_content_warnings} onChange={e => setContentPreferences(current => ({ ...current, hide_content_warnings: e.target.checked }))}/></label>
-      <label className="settings-toggle"><span><strong>Masquer les histoires terminées</strong><small>Privilégier les œuvres encore en cours de publication.</small></span><input type="checkbox" checked={contentPreferences.hide_completed_stories} onChange={e => setContentPreferences(current => ({ ...current, hide_completed_stories: e.target.checked }))}/></label>
+      
       <button type="button" className="settings-save" onClick={saveContentPreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mes préférences"}</button>
-      <p className="settings-footnote">Ces choix sont enregistrés dans votre compte. Leur application à l'ensemble des recommandations et résultats de recherche nécessite encore leur raccordement aux filtres d'Explorer.</p>
+      <p className="settings-footnote">Ces filtres sont enregistrés dans votre compte et appliqués aux histoires affichées dans Explorer.</p>
     </section>
   </div>;
 
@@ -382,7 +382,7 @@ export function SettingsPanel() {
       <div className="settings-back"><button type="button" onClick={() => setActiveSection(null)}>← Paramètres</button><span>CONFIDENTIALITÉ</span></div>
       {(error || message) && <p className={error ? "settings-feedback settings-error" : "settings-feedback settings-success"} role="status">{error || message}</p>}
       <section className="settings-section">
-        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour ne plus voir les interactions de ce compte dans votre espace." : "Ajoutez un pseudo pour garder ce compte à l'écart de votre espace."}</p></div>
+        <div className="settings-section-heading"><span>{kind === "muted" ? "COMPTES MIS EN SOURDINE" : "COMPTES BLOQUÉS"}</span><h2>{kind === "muted" ? "Gérer les comptes silencieux" : "Gérer les comptes bloqués"}</h2><p>{kind === "muted" ? "Ajoutez un pseudo pour masquer les histoires publiques de ce compte dans Explorer." : "Ajoutez un pseudo pour masquer les histoires publiques de ce compte dans Explorer."}</p></div>
         <form className="settings-inline-form" onSubmit={event => { event.preventDefault(); void addAccountControl(kind); }}>
           <label>Pseudo du compte<input value={accountLookup} onChange={e => setAccountLookup(e.target.value)} placeholder="@pseudo" maxLength={24}/></label>
           <button className="settings-save" disabled={accountActionLoading || !accountLookup.trim()}>{accountActionLoading ? "Veuillez patienter…" : "Ajouter"}</button>
@@ -390,6 +390,7 @@ export function SettingsPanel() {
         <div className="settings-account-list">
           {entries.length === 0 ? <p className="settings-footnote">Aucun compte dans cette liste pour le moment.</p> : entries.map(entry => <div className="settings-account-row" key={entry.id}><span><strong>{entry.displayName}</strong><small>@{entry.username}</small></span><button type="button" className="settings-danger" onClick={() => void removeAccountControl(kind, entry.id)} disabled={accountActionLoading}>{kind === "muted" ? "Retirer" : "Débloquer"}</button></div>)}
         </div>
+        <p className="settings-footnote">Pour le moment, ces listes contrôlent l’affichage des histoires dans Explorer. Elles ne bloquent pas encore toutes les interactions sur la plateforme.</p>
       </section>
     </div>;
   }
