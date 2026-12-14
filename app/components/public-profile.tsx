@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, LoaderCircle, UserRound, Users } from "lucide-react";
+import { BookOpen, Bookmark, LoaderCircle, UserRound, Users, Settings, ArrowLeft } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { useAppPreferences } from "./app-preferences-provider";
 import { AuthorFollowButton } from "./author-follow-button";
@@ -151,10 +151,10 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
   if (!profile) return <div className="personal-library-empty"><UserRound size={25}/><h2>{words.unavailable}</h2><p>{words.private}</p><Link href="/explorer" className="primary-button">{words.explore}</Link></div>;
 
   return <div className="public-profile-page">
-    <div className={`public-profile-banner${profile.banner_url ? " has-image" : ""}`} style={profile.banner_url ? { backgroundImage: `url("${profile.banner_url}")` } : undefined} aria-label="Bannière du profil" />
-    <section className="public-profile-heading">
+    <div className={`public-profile-banner${profile.banner_url ? " has-image" : ""}`} style={profile.banner_url ? { backgroundImage: `url("${profile.banner_url}")` } : undefined} aria-label="Bannière du profil"><Link href="/explorer" className="public-profile-back" aria-label="Retour"><ArrowLeft size={22}/></Link>{allowPrivate && <Link href="/parametres" className="public-profile-settings" aria-label="Paramètres du profil"><Settings size={23}/></Link>}</div>
+    <section className="public-profile-heading public-profile-heading-centered">
       {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span className="public-profile-avatar"><UserRound size={28}/></span>}
-      <div className="public-profile-identity"><span className="catalogue-overline">{words.author}</span><h2>{profile.display_name || profile.username}</h2><p>@{profile.username}</p>
+      <div className="public-profile-identity"><h2>{profile.display_name || profile.username}</h2><p>@{profile.username}</p>
         <div className="public-profile-stats"><span><strong>{works.length}</strong><small>{isEn ? "Publications" : isEs ? "Publicaciones" : isPt ? "Publicações" : "Publications"}</small></span><button type="button" onClick={() => setOpenList("followers")} className="public-profile-stat-link" aria-label={isEn ? "View followers" : isEs ? "Ver seguidores" : isPt ? "Ver seguidores" : "Voir les abonnés"}><strong>{followerCount}</strong><small>{words.followers}</small></button><button type="button" onClick={() => setOpenList("following")} className="public-profile-stat-link" aria-label={isEn ? "View following" : isEs ? "Ver seguidos" : isPt ? "Ver seguindo" : "Voir les abonnements"}><strong>{followingCount}</strong><small>{words.following}</small></button></div>
         {profile.bio && <div className="public-profile-bio">{profile.bio}</div>}
         <AuthorFollowButton authorId={profile.id} onFollowChange={(delta: number) => setFollowerCount((count) => Math.max(0, count + delta))}/><ContentReportButton targetType="profile" targetId={profile.id}/>
