@@ -67,13 +67,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
           .order("published_at", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false });
         if (error) throw error;
-        const list = ((data ?? []) as Story[]).filter(story => {
-          if (excludedAuthors.includes(story.author_id)) return false;
-          const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
-          const isGeneralAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
-          if (false) return false;
-          return true;
-        });
+        const list = ((data ?? []) as Story[]).filter(story => !excludedAuthors.includes(story.author_id));
         const ids = [...new Set(list.map(item => item.author_id))];
         let authorMap: Record<string, Author> = {};
         if (ids.length) {
