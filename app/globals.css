@@ -1863,3 +1863,28 @@ html[data-palette] .site-header-app .brand-logo { filter:none!important; -webkit
 .story-synopsis-clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .story-synopsis-expanded{display:block;overflow:visible}
 .story-synopsis-toggle{display:inline-block;margin:2px 0 10px;padding:0;border:0;background:transparent;color:var(--accent);font:600 12px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+
+/* Publications : cartes plus compactes, couvertures conservées en portrait. */
+.recent-publication-card{grid-template-columns:94px minmax(0,1fr);gap:12px;padding:11px}
+.recent-publication-cover{min-height:138px}
+.recent-publication-copy h3{font-size:18px;line-height:1.25}
+.editorial-card{grid-template-columns:minmax(96px,.72fr) minmax(0,1.28fr);gap:16px;padding:14px}
+.editorial-card-featured{grid-template-columns:minmax(150px,.72fr) minmax(0,1.28fr);gap:24px;padding:17px}
+.editorial-cover{min-height:180px}
+.editorial-card-featured .editorial-cover{min-height:245px}
+.editorial-card-copy h3{font-size:21px;line-height:1.22}
+@media(max-width:620px){
+ .recent-publication-card{grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px}
+ .recent-publication-cover{min-height:126px}
+ .recent-publication-copy h3{font-size:16px;line-height:1.2;margin:5px 0}
+ .recent-publication-copy p{font-size:11px;line-height:1.5}
+ .editorial-card,.editorial-card-featured{grid-template-columns:88px minmax(0,1fr);gap:11px;padding:10px}
+ .editorial-cover,.editorial-card-featured .editorial-cover{min-height:132px;padding:9px}
+ .editorial-cover>strong{font-size:14px;line-height:1.15}
+ .editorial-card-copy h3{font-size:17px;line-height:1.2;margin:4px 0}
+ .editorial-card-copy p{-webkit-line-clamp:3;font-size:10px;line-height:1.45;margin:6px 0 8px}
+ .editorial-card-featured{grid-column:auto}
+ .explore-live-grid{gap:10px 7px}
+ .explore-live-card{padding:5px}
+}
