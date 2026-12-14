@@ -282,6 +282,10 @@ export function SettingsPanel() {
       const column = kind === "muted" ? "muted_user_id" : "blocked_user_id";
       const { error: insertError } = await supabase.from(table).insert({ user_id: userId, [column]: target.id });
       if (insertError) throw insertError;
+      if (kind === "blocked") {
+        const { error: unfollowError } = await supabase.from("author_follows").delete().eq("follower_id", userId).eq("author_id", target.id);
+        if (unfollowError) throw unfollowError;
+      }
       const entry = { id: target.id, username: target.username, displayName: target.display_name || target.username };
       if (kind === "muted") setMutedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
       else setBlockedAccounts(current => [...current.filter(item => item.id !== entry.id), entry]);
