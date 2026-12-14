@@ -108,7 +108,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
         if (nameResult.error) throw nameResult.error;
         const unique = new Map<string, Member>();
         for (const person of [...(usernameResult.data ?? []), ...(nameResult.data ?? [])]) unique.set(person.id, person as Member);
-        if (active) setMembers([...unique.values()].slice(0, 8));
+        if (active) setMembers([...unique.values()].filter(person => !hiddenAuthorIds.includes(person.id)).slice(0, 8));
       } catch {
         if (active) setMembers([]);
       } finally {
@@ -116,7 +116,7 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
       }
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query]);
+  }, [query, hiddenAuthorIds]);
 
   const filtered = useMemo(() => stories.filter(story => {
     const author = authors[story.author_id];
