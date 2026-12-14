@@ -108,6 +108,6 @@ export function SiteHeader({ active = "/", hideGuestActions = false }: { active?
   </>;
 }
 
-export function InteriorPage({ active, eyebrow, title, description, children, compactHero = false }: { active: string; eyebrow: string; title: React.ReactNode; description: string; children?: React.ReactNode; compactHero?: boolean }) {
-  return <main className="app-page"><SiteHeader active={active}/><section className={`interior-hero${compactHero ? " interior-hero-compact" : ""}`}><div className="eyebrow"><span className="eyebrow-line"/>{eyebrow}</div><h1>{title}</h1><p>{description}</p></section><section className="interior-content">{children}</section><footer className="app-footer"><Link href="/">Book-A-Boo</Link><span>Chaque histoire ouvre un monde.</span></footer></main>;
+export function InteriorPage({ active, eyebrow, title, description, children, compactHero = false, hideFooterTagline = false }: { active: string; eyebrow: string; title: React.ReactNode; description: string; children?: React.ReactNode; compactHero?: boolean; hideFooterTagline?: boolean }) {
+  return <main className="app-page"><SiteHeader active={active}/><section className={`interior-hero${compactHero ? " interior-hero-compact" : ""}`}>{eyebrow && <div className="eyebrow"><span className="eyebrow-line"/>{eyebrow}</div>}{title && <h1>{title}</h1>}{description && <p>{description}</p>}</section><section className="interior-content">{children}</section><footer className="app-footer"><Link href="/">Book-A-Boo</Link>{!hideFooterTagline && <span>Chaque histoire ouvre un monde.</span>}</footer></main>;
 }
