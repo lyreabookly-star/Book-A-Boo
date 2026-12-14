@@ -275,7 +275,7 @@ export function SettingsPanel() {
       <button className="settings-menu-row" onClick={() => setActiveSection("profile")}><span>Profil & compte</span><b>›</b></button>
       <button className="settings-menu-row" onClick={() => setActiveSection("notifications")}><span>Notifications</span><b>›</b></button>
       <button className="settings-menu-row" onClick={() => setActiveSection("reading")}><span>Préférences de lecture</span><b>›</b></button>
-      <button className="settings-menu-row" onClick={() => setActiveSection("appearance")}><span>Mode sombre <small>Thème et palette de couleurs</small></span><b>›</b></button>
+      <button className="settings-menu-row" onClick={() => setActiveSection("appearance")}><span>Apparence <small>Mode clair, sombre et palette de couleurs</small></span><b>›</b></button>
     </div>
     <div className="settings-menu-heading">CONFIDENTIALITÉ & SÉCURITÉ</div>
     <div className="settings-menu-group">
@@ -287,7 +287,6 @@ export function SettingsPanel() {
     </div>
     <div className="settings-menu-heading">PERSONNALISATION</div>
     <div className="settings-menu-group">
-      <button className="settings-menu-row" onClick={() => setActiveSection("appearance")}><span>Personnaliser le thème</span><b>›</b></button>
       <button className="settings-menu-row" onClick={() => setActiveSection("language")}><span>Langue de l'interface et des histoires</span><b>›</b></button>
     </div>
     <div className="settings-menu-heading">BOOK-A-BOO</div>
@@ -361,8 +360,12 @@ export function SettingsPanel() {
         <button type="button" className={palette==="frost"?"chosen":""} onClick={()=>setPalette(palette === "frost" ? "none" : "frost")}><i style={{background:"#f1faee",borderColor:"#212529"}}/>Frost</button>
         <button type="button" className={palette==="noctis"?"chosen":""} onClick={()=>setPalette(palette === "noctis" ? "none" : "noctis")}><i style={{background:"#1f2235",borderColor:"#e3a419"}}/>Noctis</button>
       </div></div>
-      <div className="settings-choice-row"><div><strong>Langue préférée</strong><small>Votre choix est enregistré dans votre compte</small></div><select value={settings.preferred_language} onChange={e=>update("preferred_language",e.target.value as Settings["preferred_language"])}><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></div>
       <button className="settings-save" onClick={savePreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mes préférences"}</button>
+    </section>
+    <section className="settings-section" data-setting-group="language">
+      <div className="settings-section-heading"><span>04 / LANGUE</span><h2>Langue de l’interface</h2><p>Choisissez la langue utilisée dans les menus et les réglages de Book-A-Boo.</p></div>
+      <div className="settings-choice-row"><div><strong>Langue préférée</strong><small>Votre choix est enregistré dans votre compte</small></div><select value={settings.preferred_language} onChange={e=>update("preferred_language",e.target.value as Settings["preferred_language"])}><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select></div>
+      <button className="settings-save" onClick={savePreferences} disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer la langue"}</button>
     </section>
     <section className="settings-section" data-setting-group="reading">
       <div className="settings-section-heading"><span>04 / LECTURE</span><h2>{locale === "en" ? "My reading rhythm" : locale === "es" ? "Mi ritmo de lectura" : locale === "pt" ? "Meu ritmo de leitura" : "Mon rythme de lecture"}</h2><p>{locale === "en" ? "Track your reading time and progress privately." : locale === "es" ? "Sigue tu tiempo y progreso de lectura de forma privada." : locale === "pt" ? "Acompanhe seu tempo e progresso de leitura de forma privada." : "Suivez votre temps et votre progression de lecture en toute confidentialité."}</p></div>
