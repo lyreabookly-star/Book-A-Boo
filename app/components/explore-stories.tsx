@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { StorySaveButton } from "./story-save-button";
 import { useAppPreferences } from "./app-preferences-provider";
 
-type Story = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; author_id: string; created_at: string; cover_url: string | null };
+type Story = { id: string; slug: string; title: string; synopsis: string; genre: string; language: string; author_id: string; created_at: string; cover_url: string | null; audience_rating?: string; content_warnings?: string[] };
 type Author = { id: string; username: string; display_name: string | null };
 type Member = { id: string; username: string; display_name: string | null; avatar_url: string | null };
 
@@ -36,6 +36,9 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
   const [members, setMembers] = useState<Member[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
   const [expandedSynopsis, setExpandedSynopsis] = useState<Record<string, boolean>>({});
+  const [hiddenAuthorIds, setHiddenAuthorIds] = useState<string[]>([]);
+  const [hideMatureContent, setHideMatureContent] = useState(false);
+  const [hideContentWarnings, setHideContentWarnings] = useState(false);
 
   useEffect(() => setGenre(initialGenre), [initialGenre]);
 
@@ -44,13 +47,33 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
     async function load() {
       try {
         const supabase = getSupabaseBrowserClient() as any;
+        const { data: { user } } = await supabase.auth.getUser();
+        let excludedAuthors: string[] = [];
+        if (user) {
+          const [contentPrefs, mutedRows, blockedRows] = await Promise.all([
+            supabase.from("user_content_preferences").select("hide_mature_content,hide_content_warnings").eq("user_id", user.id).maybeSingle(),
+            supabase.from("user_muted_accounts").select("muted_user_id").eq("user_id", user.id),
+            supabase.from("user_blocked_accounts").select("blocked_user_id").eq("user_id", user.id)
+          ]);
+          if (contentPrefs.error || mutedRows.error || blockedRows.error) throw contentPrefs.error || mutedRows.error || blockedRows.error;
+          setHideMatureContent(contentPrefs.data?.hide_mature_content ?? false);
+          setHideContentWarnings(contentPrefs.data?.hide_content_warnings ?? false);
+          excludedAuthors = [...(mutedRows.data ?? []).map((row: any) => row.muted_user_id), ...(blockedRows.data ?? []).map((row: any) => row.blocked_user_id)];
+          setHiddenAuthorIds(excludedAuthors);
+        }
         const { data, error } = await supabase.from("stories")
-          .select("id,slug,title,synopsis,genre,language,author_id,created_at,cover_url")
+          .select("id,slug,title,synopsis,genre,language,author_id,created_at,cover_url,audience_rating,content_warnings")
           .eq("status", "published").eq("visibility", "public")
           .order("published_at", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false });
         if (error) throw error;
-        const list = (data ?? []) as Story[];
+        const list = ((data ?? []) as Story[]).filter(story => {
+          if (excludedAuthors.includes(story.author_id)) return false;
+          const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
+          const isGeneralAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
+          if (false) return false;
+          return true;
+        });
         const ids = [...new Set(list.map(item => item.author_id))];
         let authorMap: Record<string, Author> = {};
         if (ids.length) {
@@ -104,9 +127,14 @@ export function ExploreStories({ initialGenre = "" }: { initialGenre?: string })
   const filtered = useMemo(() => stories.filter(story => {
     const author = authors[story.author_id];
     const text = `${story.title} ${story.synopsis} ${story.genre} ${author?.display_name ?? ""} ${author?.username ?? ""}`.toLocaleLowerCase();
-    return (!genre || story.genre?.toLocaleLowerCase() === genre.toLocaleLowerCase()) &&
+    const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
+    const isGeneralAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
+    return !hiddenAuthorIds.includes(story.author_id) &&
+      !(hideMatureContent && !isGeneralAudience) &&
+      !(hideContentWarnings && (story.content_warnings ?? []).length > 0) &&
+      (!genre || story.genre?.toLocaleLowerCase() === genre.toLocaleLowerCase()) &&
       (!query || text.includes(query.toLocaleLowerCase()));
-  }), [stories, genre, query]);
+  }), [stories, authors, genre, query, hiddenAuthorIds, hideMatureContent, hideContentWarnings]);
 
   const labels = {
     title: locale === "en" ? "Stories to discover" : locale === "es" ? "Historias por descubrir" : locale === "pt" ? "Histórias para descobrir" : "Des histoires à découvrir",
