@@ -346,13 +346,13 @@ export function SettingsPanel() {
         <div className="settings-full"><button type="submit" className="settings-save" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer mon profil"}</button></div>
       </form>
     </section>
-    <section className="settings-section" data-setting-group="appearance">
+    <section className="settings-section" data-setting-group="security">
       <div className="settings-section-heading"><span>02 / CONNEXION</span><h2>Adresse e-mail</h2><p>{currentEmailLabel}<strong>{email}</strong>{emailConfirmationNote}</p></div>
       <form className="settings-inline-form" onSubmit={updateEmail}><label>Nouvelle adresse e-mail<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} required/></label><button className="settings-save" disabled={saving || newEmail.trim()===email}>Modifier l'adresse</button></form>
       <form className="settings-inline-form" onSubmit={updatePassword}><label>Nouveau mot de passe<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} placeholder={passwordPlaceholder} required/></label><button className="settings-save" disabled={saving || newPassword.length<8}>Changer le mot de passe</button></form>
     </section>
-    <section className="settings-section" data-setting-group="reading">
-      <div className="settings-section-heading"><span>03 / EXPÉRIENCE</span><h2>Apparence et langue</h2><p>Choisissez vos préférences de lecture et de navigation.</p></div>
+    <section className="settings-section" data-setting-group="appearance">
+      <div className="settings-section-heading"><span>03 / APPARENCE</span><h2>Thème et couleurs</h2><p>Choisissez vos préférences de lecture et de navigation.</p></div>
       <div className="settings-choice-row"><div><strong>Thème de l'interface</strong><small>Clair ou sombre</small></div><div className="settings-choice-buttons"><button type="button" className={settings.theme==="light"?"chosen":""} onClick={()=>update("theme","light")}>Clair</button><button type="button" className={settings.theme==="dark"?"chosen":""} onClick={()=>update("theme","dark")}>Sombre</button></div></div>
       <div className="settings-palette-block"><strong>Palette de couleurs</strong><small>Le choix transforme les couleurs de tout le site, uniquement pour vous.</small><div className="settings-palette-grid">
         <button type="button" className={palette==="classic"?"chosen":""} onClick={()=>setPalette(palette === "classic" ? "none" : "classic")}><i style={{background:"#f7f6f2",borderColor:"#a34f3e"}}/>Classique</button>
@@ -393,7 +393,7 @@ export function SettingsPanel() {
       <label className="settings-toggle"><span><strong>{locale === "en" ? "New reactions" : locale === "es" ? "Nuevas reacciones" : locale === "pt" ? "Novas reações" : "Nouvelles réactions"}</strong><small>{locale === "en" ? "Get notified when a reader reacts to one of your works." : locale === "es" ? "Recibe una notificación cuando alguien reaccione a una de tus obras." : locale === "pt" ? "Receba uma notificação quando alguém reagir a uma de suas obras." : "Être averti lorsqu’un lecteur réagit à l’une de vos œuvres."}</small></span><input type="checkbox" checked={settings.notify_story_reactions} onChange={e=>update("notify_story_reactions",e.target.checked)}/></label>
       <button className="settings-save" onClick={savePreferences} disabled={saving}>Enregistrer les notifications</button>
     </section>
-    <section className="settings-section settings-security">
+    <section className="settings-section settings-security" data-setting-group="security">
       <div className="settings-section-heading"><span>07 / SÉCURITÉ</span><h2>Vos sessions</h2><p>Vous pouvez fermer votre compte sur tous les appareils connectés. Vous devrez vous reconnecter ensuite.</p></div>
       <button className="settings-danger" onClick={signOutEverywhere} disabled={saving}>Me déconnecter de tous les appareils</button>
       <p className="settings-footnote">La suppression définitive du compte nécessite une procédure sécurisée distincte ; elle n'est pas proposée ici pour éviter toute suppression accidentelle.</p>
