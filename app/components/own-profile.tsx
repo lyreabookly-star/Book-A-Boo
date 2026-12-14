@@ -32,7 +32,6 @@ export function OwnProfile() {
   if (!username) return <div className="personal-library-empty"><h2>Profil introuvable</h2><p>Complétez d’abord votre profil dans les paramètres.</p><Link className="primary-button" href="/parametres">Configurer mon profil</Link></div>;
 
   return <div className="own-profile-page">
-    <div className="own-profile-tools"><Link href="/bibliotheque">Ma bibliothèque</Link></div>
     <PublicProfile username={username} allowPrivate />
   </div>;
 }
