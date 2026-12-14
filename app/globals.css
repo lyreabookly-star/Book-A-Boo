@@ -1848,7 +1848,7 @@ html[data-theme="dark"] .public-profile-reading-list h3{color:#eeeae2}
 .settings-panel[data-active-section="notifications"] [data-setting-group]:not([data-setting-group="notifications"]),
 .settings-panel[data-active-section="reading"] [data-setting-group]:not([data-setting-group="reading"]),
 .settings-panel[data-active-section="appearance"] [data-setting-group]:not([data-setting-group="appearance"]),
-.settings-panel[data-active-section="language"] [data-setting-group]:not([data-setting-group="appearance"]),
+.settings-panel[data-active-section="language"] [data-setting-group]:not([data-setting-group="language"]),
 .settings-panel[data-active-section="privacy"] [data-setting-group]:not([data-setting-group="privacy"]),
 .settings-panel[data-active-section="security"] [data-setting-group]:not([data-setting-group="security"]){display:none}
 .settings-panel[data-active-section="privacy"] [data-setting-group="privacy"]{display:block}
