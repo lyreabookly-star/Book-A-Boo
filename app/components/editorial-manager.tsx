@@ -74,13 +74,12 @@ export function EditorialManager() {
 
   return <div className="editorial-manager">
     <Link href="/" className="editorial-manager-back"><ArrowLeft size={15}/> Retour à l’accueil</Link>
-    <div className="editorial-manager-heading"><h2>Composer la sélection.</h2><p>Choisissez les histoires publiques à mettre en lumière sur la page d’accueil. Jusqu’à 12 œuvres peuvent être présentées.</p></div>
     {error && <p className="editorial-manager-alert">{error}</p>}
     {message && <p className="editorial-manager-success"><Check size={15}/>{message}</p>}
     <form className="editorial-manager-form" onSubmit={addPick}>
       <label>Histoire publiée
         <select value={storyId} onChange={event => setStoryId(event.target.value)} required>
-          <option value="">{locale === "en" ? "Choose a story…" : locale === "es" ? "Elegir una historia…" : locale === "pt" ? "Escolher uma história…" : "Choisir une histoire…"}</option>
+          <option value="">{stories.filter(story => !picks.some(pick => pick.story_id === story.id)).length ? (locale === "en" ? "Choose a story…" : locale === "es" ? "Elegir una historia…" : locale === "pt" ? "Escolher uma história…" : "Choisir une histoire…") : (locale === "en" ? "No published story available" : locale === "es" ? "No hay historias publicadas disponibles" : locale === "pt" ? "Nenhuma história publicada disponível" : "Aucune histoire publiée disponible")}</option>
           {stories.filter(story => !picks.some(pick => pick.story_id === story.id)).map(story => <option key={story.id} value={story.id}>{story.title}</option>)}
         </select>
       </label>
