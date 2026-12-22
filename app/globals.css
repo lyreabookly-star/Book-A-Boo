@@ -2356,3 +2356,21 @@ html body .app-page .settings-section-heading h2{font-size:20px!important;line-h
 html body .app-page .settings-section-heading p{font-size:10px!important;line-height:1.55!important}
 html body .app-page .writer-cover-copy strong{font-size:14px!important;line-height:1.25!important}
 @media(max-width:620px){html body .app-page .interior-hero h1{font-size:26px!important}html body .app-page .settings-section-heading h2{font-size:19px!important}}
+
+
+/* Sélection éditoriale : contrôles lisibles dans toutes les palettes et tous les thèmes */
+html body .app-page .editorial-manager-form select,
+html body .app-page .editorial-manager-form textarea{
+ background:var(--surface,var(--paper))!important;
+ color:var(--ink)!important;
+ border:1px solid var(--line)!important;
+ color-scheme:light;
+}
+html[data-theme="dark"] body .app-page .editorial-manager-form select,
+html[data-theme="dark"] body .app-page .editorial-manager-form textarea,
+html[data-palette="crimson"] body .app-page .editorial-manager-form select,
+html[data-palette="azure"] body .app-page .editorial-manager-form select,
+html[data-palette="noctis"] body .app-page .editorial-manager-form select{color-scheme:dark;background:var(--surface,var(--paper))!important;color:var(--ink)!important}
+html body .app-page .editorial-manager-form select option{background:var(--paper)!important;color:var(--ink)!important}
+html body .app-page .editorial-manager-form>button{background:var(--accent)!important;color:#fff!important}
+html body .app-page .editorial-manager-heading{display:none!important}
