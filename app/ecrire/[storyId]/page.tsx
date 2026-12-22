@@ -6,9 +6,9 @@ export default async function EditerOeuvre({ params }: { params: Promise<{ story
   return (
     <InteriorPage
       active="/ecrire"
-      eyebrow="STUDIO D'ÉCRITURE BOOK-A-BOO"
-      title={<>Votre histoire,<br /><em>votre espace.</em></>}
-      description="Écrivez à votre rythme. Votre manuscrit reste privé et vous appartient."
+      eyebrow=""
+      title=""
+      description=""
     >
       <WriterEditor storyId={storyId} />
     </InteriorPage>
