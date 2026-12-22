@@ -2374,3 +2374,73 @@ html[data-palette="noctis"] body .app-page .editorial-manager-form select{color-
 html body .app-page .editorial-manager-form select option{background:var(--paper)!important;color:var(--ink)!important}
 html body .app-page .editorial-manager-form>button{background:var(--accent)!important;color:#fff!important}
 html body .app-page .editorial-manager-heading{display:none!important}
+
+
+/* Rédaction — contraste renforcé et commandes faciles à repérer sur mobile. */
+html body .app-page .editorial-manager-form label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  color: var(--ink, #171717) !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.45 !important;
+}
+html body .app-page .editorial-manager-form select,
+html body .app-page .editorial-manager-form textarea {
+  width: 100% !important;
+  min-height: 54px !important;
+  padding: 14px 16px !important;
+  border: 2px solid #55564f !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: #171717 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  opacity: 1 !important;
+  color-scheme: light !important;
+}
+html body .app-page .editorial-manager-form select option {
+  background: #fff !important;
+  color: #171717 !important;
+  font-size: 16px !important;
+}
+html body .app-page .editorial-manager-form textarea {
+  min-height: 104px !important;
+}
+html body .app-page .editorial-manager-form select:focus-visible,
+html body .app-page .editorial-manager-form textarea:focus-visible {
+  outline: 3px solid #a45b20 !important;
+  outline-offset: 3px !important;
+  border-color: #713b13 !important;
+}
+html body .app-page .editorial-manager-form > button {
+  min-height: 56px !important;
+  padding: 15px 22px !important;
+  border: 2px solid #171717 !important;
+  border-radius: 12px !important;
+  background: #25251f !important;
+  color: #fff !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: .01em !important;
+  opacity: 1 !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,.18) !important;
+}
+html body .app-page .editorial-manager-form > button:disabled {
+  background: #55564f !important;
+  color: #fff !important;
+  border-color: #55564f !important;
+  opacity: .85 !important;
+}
+html body .app-page .editorial-manager-list-heading h3 {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+html body .app-page .editorial-manager-list-heading span,
+html body .app-page .editorial-manager-empty p,
+html body .app-page .editorial-manager-hint {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
