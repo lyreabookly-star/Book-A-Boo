@@ -653,6 +653,11 @@ html[data-theme="dark"] .writer-cover-settings{background:#292b27;border-color:#
 
 /* Actualités et abonnements aux auteurs */
 .story-detail-social-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.story-author-share-menu{position:relative;display:inline-flex;align-items:center}
+.story-author-share-menu>summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink);font:700 15px var(--sans);letter-spacing:1px;cursor:pointer}
+.story-author-share-menu>summary::-webkit-details-marker{display:none}
+.story-author-share-popover{position:absolute;z-index:20;right:0;top:calc(100% + 7px);min-width:190px;padding:7px;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.story-author-share-popover .auth-secondary{width:100%;justify-content:flex-start;white-space:nowrap}
 .author-follow-wrap{display:inline-flex;flex-direction:column;gap:4px}
 .author-follow-wrap small{font-size:9px;color:#a34f3e}
 .author-follow-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 13px;border:1px solid var(--accent);background:var(--accent);color:#fff;text-decoration:none;font:10px var(--sans);cursor:pointer}
