@@ -7,8 +7,8 @@ export default function Home() {
   return (
     <main>
       <SiteHeader active="/" hideGuestActions />
-      <EditorialSelection />
       <RecentPublications />
+      <EditorialSelection />
       <footer id="communaute">
         <Link className="brand footer-brand" href="/">
           <img className="brand-logo" src="/book-a-boo-logo.svg" alt="Book-A-Boo" />
