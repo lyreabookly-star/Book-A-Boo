@@ -2295,41 +2295,45 @@ html body .app-page .editorial-manager-heading { display: none !important; }
 }
 
 
-/* Accueil : grille des publications cohérente sur ordinateur, tablette et mobile. */
-.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.recent-publication-card{display:flex;flex-direction:column;align-items:stretch;min-width:0}
-.recent-publication-cover{width:100%;min-height:0;aspect-ratio:3/4}
-.recent-publications-empty{max-width:1240px;margin:0 auto;padding:28px 22px;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
-@media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.recent-publication-card{padding:8px;gap:9px}.recent-publication-cover{min-height:0;aspect-ratio:3/4}}
 
 
-/* Disposition demandée : quatre œuvres par rangée sur tous les appareils. */
-.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1.5vw,18px)}
-.recent-publication-card{display:flex;flex-direction:column;min-width:0;padding:clamp(4px,1vw,12px);gap:clamp(5px,1vw,12px)}
-.recent-publication-cover{width:100%;min-width:0;min-height:0;aspect-ratio:3/4}
-.recent-publication-copy h3{font-size:clamp(10px,1.3vw,18px);overflow-wrap:anywhere}
-.recent-publication-copy>small{font-size:clamp(7px,.75vw,9px)}
-.recent-publication-copy p{font-size:clamp(7px,.8vw,10px);overflow-wrap:anywhere}
-.recent-publication-read{font-size:clamp(7px,.8vw,10px);white-space:normal}
-@media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-@media(max-width:600px){
- .recent-publications{padding:30px 8px 36px}
- .recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px}
- .recent-publication-card{padding:4px;gap:5px}
- .recent-publication-cover{aspect-ratio:3/4;min-height:0;padding:4px}
- .recent-publication-cover>strong{font-size:clamp(8px,2.4vw,12px)}
- .recent-publication-cover>span,.recent-publication-cover>small{font-size:6px}
- .recent-publication-copy h3{font-size:clamp(8px,2.5vw,12px);line-height:1.15}
- .recent-publication-copy>small,.recent-publication-copy p,.recent-publication-read{font-size:7px;line-height:1.3}
-}
-
-/* Correctif final responsive — conserver quatre œuvres sans débordement. */
+/* Accueil : rangée horizontale défilante — quatre œuvres visibles. */
 .recent-publications{width:100%;min-width:0}
 .recent-publications-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.recent-publications-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1.35vw,18px)!important;width:100%;min-width:0}
-.recent-publication-card{min-width:0;width:100%;overflow:hidden}
-.recent-publication-cover{display:flex;min-width:0;width:100%;aspect-ratio:3/4;height:auto;overflow:hidden}
+.recent-publications-grid{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 3 * clamp(6px,1.4vw,16px))/4)!important;
+  grid-template-columns:none!important;
+  grid-template-rows:auto!important;
+  gap:clamp(6px,1.4vw,16px)!important;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 2px 12px;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+.recent-publication-card{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  scroll-snap-align:start;
+}
+.recent-publication-cover{
+  display:flex;
+  min-width:0;
+  width:100%;
+  min-height:0;
+  aspect-ratio:3/4;
+  height:auto;
+  overflow:hidden;
+}
 .recent-publication-cover img{width:100%;height:100%;object-fit:cover}
 .recent-publication-copy{min-width:0;overflow-wrap:anywhere}
 .recent-publication-copy h3{font-size:clamp(10px,1.2vw,17px);line-height:1.25;overflow-wrap:anywhere}
@@ -2338,20 +2342,16 @@ html body .app-page .editorial-manager-heading { display: none !important; }
 .recent-publication-read{font-size:clamp(8px,.9vw,11px);gap:3px;overflow-wrap:anywhere}
 @media(max-width:900px){
  .recent-publications{padding-left:clamp(10px,3vw,24px);padding-right:clamp(10px,3vw,24px)}
- .recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1.5vw,12px)!important}
- .recent-publication-card{padding:clamp(3px,1vw,8px);gap:6px}
+ .recent-publications-grid{grid-auto-columns:calc((100% - 3 * 8px)/4)!important;gap:8px!important}
+ .recent-publication-card{padding:5px;gap:6px}
 }
 @media(max-width:600px){
  .recent-publications{padding:26px 8px 34px}
- .recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ .recent-publications-grid{grid-auto-columns:calc((100% - 3 * 5px)/4)!important;gap:5px!important}
  .recent-publication-card{padding:3px;gap:5px}
- .recent-publication-cover{aspect-ratio:3/4;min-height:0;padding:4px}
+ .recent-publication-cover{aspect-ratio:3/4;padding:4px}
  .recent-publication-copy h3{font-size:clamp(9px,2.7vw,12px);line-height:1.15}
- .recent-publication-copy>small{font-size:clamp(7px,1.8vw,9px);line-height:1.2}
- .recent-publication-copy p,.recent-publication-read{font-size:clamp(7px,1.8vw,9px);line-height:1.25}
+ .recent-publication-copy>small,.recent-publication-copy p,.recent-publication-read{font-size:clamp(7px,1.8vw,9px);line-height:1.25}
  .recent-publications-heading h2{font-size:clamp(19px,5vw,27px)}
 }
-@media(max-width:380px){
- .recent-publication-copy p{display:none}
- .recent-publication-read{font-size:7px}
-}
+@media(max-width:380px){.recent-publication-copy p{display:none}.recent-publication-read{font-size:7px}}
