@@ -102,21 +102,10 @@ export function RecentPublications() {
     ? { title: "Publicações recentes", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias", more: "Ler mais", less: "Ler menos" }
     : { title: "Publications récentes", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires", more: "Lire plus", less: "Lire moins" };
 
-  if (!stories.length) return (
-    <section className="recent-publications" aria-label={copy.title}>
-      <div className="recent-publications-heading">
-        <div><h2>{copy.title}</h2></div>
-        <Link href="/explorer" className="recent-publications-all">{copy.all}<ArrowUpRight size={15}/></Link>
-      </div>
-      <p className="recent-publications-empty">{locale === "en" ? "New public stories will appear here as soon as authors publish them." : locale === "es" ? "Las nuevas historias públicas aparecerán aquí cuando se publiquen." : locale === "pt" ? "Novas histórias públicas aparecerão aqui assim que forem publicadas." : "Les nouvelles œuvres publiques apparaîtront ici dès leur publication."}</p>
-    </section>
-  );
+  if (!stories.length) return null;
+
 
   return <section className="recent-publications" aria-label={copy.title}>
-    <div className="recent-publications-heading">
-      <div><h2>{copy.title}</h2></div>
-      <Link href="/explorer" className="recent-publications-all">{copy.all}<ArrowUpRight size={15}/></Link>
-    </div>
     <div className="recent-publications-grid">
       {stories.map(({ story, author }, index) => <article className="recent-publication-card" key={story.id}>
         <Link href={"/histoire/" + story.slug} className={"recent-publication-cover recent-publication-cover-" + (index % 3) + (story.cover_url ? " has-cover" : "")} aria-label={story.title}>
