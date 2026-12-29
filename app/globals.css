@@ -2302,3 +2302,24 @@ html body .app-page .editorial-manager-heading { display: none !important; }
 .recent-publications-empty{max-width:1240px;margin:0 auto;padding:28px 22px;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
 @media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.recent-publication-card{padding:8px;gap:9px}.recent-publication-cover{min-height:0;aspect-ratio:3/4}}
+
+
+/* Disposition demandée : quatre œuvres par rangée sur tous les appareils. */
+.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1.5vw,18px)}
+.recent-publication-card{display:flex;flex-direction:column;min-width:0;padding:clamp(4px,1vw,12px);gap:clamp(5px,1vw,12px)}
+.recent-publication-cover{width:100%;min-width:0;min-height:0;aspect-ratio:3/4}
+.recent-publication-copy h3{font-size:clamp(10px,1.3vw,18px);overflow-wrap:anywhere}
+.recent-publication-copy>small{font-size:clamp(7px,.75vw,9px)}
+.recent-publication-copy p{font-size:clamp(7px,.8vw,10px);overflow-wrap:anywhere}
+.recent-publication-read{font-size:clamp(7px,.8vw,10px);white-space:normal}
+@media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:600px){
+ .recent-publications{padding:30px 8px 36px}
+ .recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px}
+ .recent-publication-card{padding:4px;gap:5px}
+ .recent-publication-cover{aspect-ratio:3/4;min-height:0;padding:4px}
+ .recent-publication-cover>strong{font-size:clamp(8px,2.4vw,12px)}
+ .recent-publication-cover>span,.recent-publication-cover>small{font-size:6px}
+ .recent-publication-copy h3{font-size:clamp(8px,2.5vw,12px);line-height:1.15}
+ .recent-publication-copy>small,.recent-publication-copy p,.recent-publication-read{font-size:7px;line-height:1.3}
+}
