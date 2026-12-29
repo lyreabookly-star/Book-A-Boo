@@ -92,7 +92,7 @@ export function RecentPublications() {
     return () => { active = false; };
   }, []);
 
-  if (loading || !stories.length) return null;
+  if (loading) return null;
 
   const copy = locale === "en"
     ? { title: "Recent publications", by: "By", read: "Discover the story", all: "Explore all stories", more: "Read more", less: "Read less" }
@@ -102,7 +102,7 @@ export function RecentPublications() {
     ? { title: "Publicações recentes", by: "Por", read: "Descobrir a história", all: "Explorar todas as histórias", more: "Ler mais", less: "Ler menos" }
     : { title: "Publications récentes", by: "Par", read: "Découvrir l’histoire", all: "Explorer toutes les histoires", more: "Lire plus", less: "Lire moins" };
 
-  return <section className="recent-publications" aria-label={copy.title}>
+  if (!stories.length) return <section className="recent-publications" aria-label={copy.title}>\n    <div className="recent-publications-heading"><div><h2>{copy.title}</h2></div><Link href="/explorer" className="recent-publications-all">{copy.all}<ArrowUpRight size={15}/></Link></div>\n    <p className="recent-publications-empty">{locale === "en" ? "New public stories will appear here as soon as authors publish them." : locale === "es" ? "Las nuevas historias públicas aparecerán aquí cuando se publiquen." : locale === "pt" ? "Novas histórias públicas aparecerão aqui assim que forem publicadas." : "Les nouvelles œuvres publiques apparaîtront ici dès leur publication."}</p>\n  </section>;\n\n  return <section className="recent-publications" aria-label={copy.title}>
     <div className="recent-publications-heading">
       <div><h2>{copy.title}</h2></div>
       <Link href="/explorer" className="recent-publications-all">{copy.all}<ArrowUpRight size={15}/></Link>
