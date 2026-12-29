@@ -489,7 +489,7 @@ export function SettingsPanel() {
       <p className="settings-footnote">La vitesse moyenne en mots par minute sera affichée dès que suffisamment de données auront été recueillies. Le temps est compté uniquement lorsque la page est visible et que vous avez interagi récemment.</p>
     </section>}
     {activeSection === "privacy" && <section className="settings-section" data-setting-group="privacy">
-      <div className="settings-section-heading"><span>05 / CONFIDENTIALITÉ</span><p>Gardez le contrôle sur les informations visibles par les autres lecteurs.</p></div>
+      <div className="settings-section-heading"><span>05 / CONFIDENTIALITÉ</span><h2>Confidentialité du profil</h2><p>Gardez le contrôle sur les informations visibles par les autres lecteurs.</p></div>
       <label className="settings-toggle"><span><strong>Profil public</strong><small>Autoriser les autres lecteurs à consulter votre profil.</small></span><input type="checkbox" checked={isPublic} onChange={e=>setIsPublic(e.target.checked)}/></label>
       <label className="settings-toggle"><span><strong>Afficher ma bibliothèque sur mon profil</strong><small>Permettre aux visiteurs de voir les livres de votre bibliothèque.</small></span><input type="checkbox" checked={showLibrary} onChange={e=>setShowLibrary(e.target.checked)}/></label>
       <button type="button" className="settings-save" onClick={saveProfile} disabled={saving}>Enregistrer la confidentialité</button>
