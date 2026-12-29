@@ -1065,9 +1065,9 @@ html[data-theme="dark"][data-palette="frost"] .brand-logo {
 .recent-publications-heading h2{margin:10px 0 7px;font:clamp(29px,4vw,43px) var(--serif);font-weight:500;letter-spacing:-.025em;color:var(--ink)}
 .recent-publications-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
 .recent-publications-all,.recent-publication-read{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-size:10px;text-decoration:none;white-space:nowrap}
-.recent-publications-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1240px;margin:0 auto}
-.recent-publication-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:15px;align-items:center;padding:14px;border:1px solid var(--line);background:rgba(255,255,255,.22);min-width:0}
-.recent-publication-cover{position:relative;display:flex;min-height:160px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;overflow:hidden;background:#e9e1d5;color:#674b38;text-align:center;text-decoration:none}
+.recent-publications-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1240px;margin:0 auto}
+.recent-publication-card{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:12px;border:1px solid var(--line);background:rgba(255,255,255,.22);min-width:0}
+.recent-publication-cover{position:relative;display:flex;aspect-ratio:3/4;min-height:0;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;overflow:hidden;background:#e9e1d5;color:#674b38;text-align:center;text-decoration:none}
 .recent-publication-cover:after{content:"";position:absolute;inset:7px;border:1px solid rgba(103,75,56,.22);pointer-events:none}
 .recent-publication-cover>span{font:8px var(--sans);letter-spacing:.13em}
 .recent-publication-cover>strong{max-width:95%;font:16px var(--serif);font-weight:500;overflow-wrap:anywhere}
@@ -1087,7 +1087,7 @@ html[data-theme="dark"] .recent-publication-card{background:#272925;border-color
 html[data-theme="dark"] .recent-publications-heading h2,html[data-theme="dark"] .recent-publication-copy h3 a{color:#eeeae2}
 html[data-theme="dark"] .recent-publication-cover{background:#3b3d36;color:#e3b09c}
 @media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.recent-publications{padding:40px 17px 44px}.recent-publications-heading{align-items:flex-start;flex-direction:column;gap:12px}.recent-publications-grid{grid-template-columns:1fr}.recent-publication-card{grid-template-columns:100px minmax(0,1fr);gap:13px;padding:12px}.recent-publication-cover{min-height:150px}.recent-publication-copy h3{font-size:19px}}
+@media(max-width:600px){.recent-publications{padding:40px 17px 44px}.recent-publications-heading{align-items:flex-start;flex-direction:column;gap:12px}.recent-publications-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recent-publication-card{gap:9px;padding:8px}.recent-publication-cover{min-height:0;aspect-ratio:3/4}.recent-publication-copy h3{font-size:16px}.recent-publication-copy p{font-size:9px;-webkit-line-clamp:2}.recent-publication-read{font-size:9px}}
 
 
 /* Explorer : recherche et œuvres visibles dès le début de la page */
