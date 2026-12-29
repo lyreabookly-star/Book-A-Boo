@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, LoaderCircle, UserRound, Users, Settings, ArrowLeft } from "lucide-react";
+import { BookOpen, Bookmark, LoaderCircle, UserRound, Users, Settings, ArrowLeft, Copy, Check } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { useAppPreferences } from "./app-preferences-provider";
 import { AuthorFollowButton } from "./author-follow-button";
@@ -31,6 +31,14 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
   const [ratingCount, setRatingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [copiedWorkId, setCopiedWorkId] = useState<string | null>(null);
+
+  async function copyWorkLink(work: PublishedStory) {
+    const url = `${window.location.origin}/histoire/${work.slug || work.id}`;
+    await navigator.clipboard.writeText(url);
+    setCopiedWorkId(work.id);
+    window.setTimeout(() => setCopiedWorkId(current => current === work.id ? null : current), 2200);
+  }
 
   const isEn = locale === "en";
   const isEs = locale === "es";
@@ -169,12 +177,15 @@ export function PublicProfile({ username, allowPrivate = false }: { username: st
     </nav>
     <section className="public-profile-works" id="public-profile-stories">
       <div className="explore-section-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> {words.works}</span></div><span className="shelf-index">{works.length} {isEn ? "WORKS" : isEs ? "OBRAS" : isPt ? "OBRAS" : "ŒUVRES"}</span></div>
-      {works.length ? <div className="public-profile-work-grid">{works.map((work) => <Link href={`/histoire/${work.slug || work.id}`} className="public-profile-work" key={work.id}>
-        <div className="public-profile-work-cover">{work.cover_url ? <img src={work.cover_url} alt="" loading="lazy"/> : <><BookOpen size={28}/><strong>{work.title}</strong></>}</div>
-        <span className="public-profile-work-meta">{work.genre || "Book-A-Boo"} · {work.language.toUpperCase()}</span>
-        <strong className="public-profile-work-title">{work.title}</strong>
-        {work.synopsis && <p>{work.synopsis}</p>}
-      </Link>)}</div> : <p className="explore-live-empty">{words.emptyWorks}</p>}
+      {works.length ? <div className="public-profile-work-grid">{works.map((work) => <article className="public-profile-work" key={work.id}>
+        <Link href={`/histoire/${work.slug || work.id}`} className="public-profile-work-main">
+          <div className="public-profile-work-cover">{work.cover_url ? <img src={work.cover_url} alt="" loading="lazy"/> : <><BookOpen size={28}/><strong>{work.title}</strong></>}</div>
+          <span className="public-profile-work-meta">{work.genre || "Book-A-Boo"} · {work.language.toUpperCase()}</span>
+          <strong className="public-profile-work-title">{work.title}</strong>
+          {work.synopsis && <p>{work.synopsis}</p>}
+        </Link>
+        {allowPrivate && <div className="profile-work-actions"><details className="story-author-share-menu"><summary aria-label={isEn ? "Work actions" : "Actions sur l’œuvre"} title={isEn ? "Work actions" : "Actions sur l’œuvre"}><span aria-hidden="true">•••</span></summary><div className="story-author-share-popover"><button type="button" className="auth-secondary" onClick={() => void copyWorkLink(work)}>{copiedWorkId === work.id ? <Check size={15}/> : <Copy size={15}/>} {copiedWorkId === work.id ? (isEn ? "Link copied" : "Lien copié") : (isEn ? "Copy work link" : "Copier le lien de l’œuvre")}</button></div></details></div>}
+      </article>)}</div> : <p className="explore-live-empty">{words.emptyWorks}</p>}
     </section>
 
     <section className="public-profile-reading-lists" id="public-profile-lists">
