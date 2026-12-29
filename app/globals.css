@@ -2293,3 +2293,12 @@ html body .app-page .editorial-manager-heading { display: none !important; }
     width: 100%;
   }
 }
+
+
+/* Accueil : grille des publications cohérente sur ordinateur, tablette et mobile. */
+.recent-publications-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.recent-publication-card{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.recent-publication-cover{width:100%;min-height:0;aspect-ratio:3/4}
+.recent-publications-empty{max-width:1240px;margin:0 auto;padding:28px 22px;border:1px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.7;text-align:center}
+@media(max-width:900px){.recent-publications-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.recent-publication-card{padding:8px;gap:9px}.recent-publication-cover{min-height:0;aspect-ratio:3/4}}
