@@ -72,7 +72,7 @@ export function RecentPublications() {
           const rating = (story.audience_rating || "Tout public").toLocaleLowerCase();
           const generalAudience = ["tout public", "all audiences", "todos los públicos", "livre"].includes(rating);
           return !(hideMature && !generalAudience) && !(hideWarnings && (story.content_warnings ?? []).length > 0);
-        }).slice(0, 3);
+        }).slice(0, 40);
         const authorIds = [...new Set(rows.map(story => story.author_id))];
         let authorMap: Record<string, Author> = {};
         if (authorIds.length) {
