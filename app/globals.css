@@ -2372,3 +2372,8 @@ html body .app-page .editorial-manager-heading { display: none !important; }
 html, body, body * {
   font-family: 'DM Sans', Arial, sans-serif !important;
 }
+
+
+/* Séparer clairement l'action synopsis du lien vers l'histoire. */
+.recent-publication-copy .story-synopsis-toggle{display:flex;width:max-content;max-width:100%;margin:4px 0 10px;line-height:1.5}
+.recent-publication-copy .recent-publication-read{display:flex;width:max-content;max-width:100%;margin-top:3px;clear:both}
